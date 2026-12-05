@@ -14,6 +14,15 @@ from pathlib import Path
 from os import path
 from os import environ
 
+# Optional for local development: load variables from the repository's .env file
+# when python-dotenv is installed. Docker passes the variables directly instead.
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    pass
+else:
+    load_dotenv(Path(__file__).resolve().parent.parent.parent / '.env')
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -35,6 +44,7 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 INSTALLED_APPS = [
     'filtershop_main.apps.FiltershopMainConfig',
+    'rest_framework',
     'django_object_actions',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -126,6 +136,15 @@ else:
             #},
         }
     }
+
+# Django REST Framework (read-only public API, see filtershop_main/api)
+REST_FRAMEWORK = {
+    'DEFAULT_PAGINATION_CLASS': 'filtershop_main.api.pagination.StandardPagination',
+    'PAGE_SIZE': 20,
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.AllowAny',
+    ],
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
