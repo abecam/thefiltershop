@@ -4,10 +4,9 @@ from filtershop_main.models import (
     ValueForFilter, FiltersForAVideoGameRating,
     Platform, Game_Category, Tag,
     Studio, Publisher, Videogame_common, Videogame_rating,
-    Links_to_shops, Image, Online_Shop,
+    Links_to_shops, Image, Online_Shop, Physical_shop,
     Review, Profile, Sponsor,
     Recommended_Games_By_Sponsor,
-    SteamKey, EmailForGiveAway,
 )
 
 
@@ -34,6 +33,12 @@ class TagSerializer(serializers.ModelSerializer):
 class OnlineShopSerializer(serializers.ModelSerializer):
     class Meta:
         model = Online_Shop
+        fields = ['id', 'name', 'url', 'shop_type']
+
+
+class PhysicalShopSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Physical_shop
         fields = ['id', 'name', 'url', 'shop_type']
 
 
@@ -265,17 +270,3 @@ class SponsorRecommendationSerializer(serializers.ModelSerializer):
         model = Recommended_Games_By_Sponsor
         fields = ['id', 'sponsor', 'game', 'review_txt', 'note']
 
-
-# --- Giveaway serializer ---
-
-class GiveawayEntrySerializer(serializers.Serializer):
-    email = serializers.EmailField()
-
-
-# --- Search result serializer ---
-
-class SearchResultSerializer(serializers.Serializer):
-    games = VideogameListSerializer(many=True, read_only=True)
-    studios = StudioListSerializer(many=True, read_only=True)
-    publishers = PublisherListSerializer(many=True, read_only=True)
-    filters = FilterSerializer(many=True, read_only=True)
