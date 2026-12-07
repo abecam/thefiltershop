@@ -1,0 +1,22 @@
+{% comment %}
+Category filter badges, with the current category (or "All") marked as selected.
+Needs: categories, selected_category (an id or None) and list_url_name (URL name of the list page).
+{% endcomment %}
+{% url list_url_name as list_url %}
+<div class="filter-section">
+  <h2>Filter By Category</h2>
+  <div class="categories-filter">
+    {% if selected_category %}
+      <a href="{{ list_url }}" class="badge">All</a>
+    {% else %}
+      <a href="{{ list_url }}" class="badge selected" aria-current="page">All</a>
+    {% endif %}
+    {% for category in categories %}
+      {% if category.id == selected_category %}
+        <a href="{{ list_url }}?category_id={{ category.id }}" class="badge selected" aria-current="page">{{ category.name }}</a>
+      {% else %}
+        <a href="{{ list_url }}?category_id={{ category.id }}" class="badge">{{ category.name }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

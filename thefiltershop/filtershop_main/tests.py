@@ -571,3 +571,102 @@ class ViewTests(TestCase):
         # Should redirect back to privacy policy
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'thefiltershop/privacy_policy.html')
+
+
+class CategoryFilterTests(TestCase):
+    """Issue #21: the selected category is marked and actually filters every game list."""
+
+    LIST_PAGES = ['artisans_games', 'indies_games', 'they_made_it', 'best_of_the_rest']
+
+    @classmethod
+    def setUpClass(cls):
+        import shutil
+        import tempfile
+        import PIL.Image
+        from django.test import override_settings
+
+        super().setUpClass()
+        # Saving an entity opens (and may resize) its default vignette: use a throwaway MEDIA_ROOT.
+        cls.media_root = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, cls.media_root, ignore_errors=True)
+        PIL.Image.new('RGB', (10, 10)).save(f'{cls.media_root}/none.jpg')
+        media_override = override_settings(MEDIA_ROOT=cls.media_root)
+        media_override.enable()
+        cls.addClassCleanup(media_override.disable)
+
+    def setUp(self):
+        from .models import Game_Category, Publisher, Studio, TypeOfEntity
+
+        self.game_type = TypeOfEntity.objects.create(name='Video Game')
+        company_type = TypeOfEntity.objects.create(name='Company')
+        self.studios = {size: Studio.objects.create(name=f'Studio {size}', for_type=company_type, size_of_studio=size)
+                        for size in ('AR', 'IN', 'BI')}
+        self.publishers = {size: Publisher.objects.create(name=f'Publisher {size}', for_type=company_type, size_of_publisher=size)
+                           for size in ('AR', 'BI')}
+        self.puzzle = Game_Category.objects.create(name='Puzzle')
+        self.racing = Game_Category.objects.create(name='Racing')
+
+        # One game per list page in each category.
+        for category in (self.puzzle, self.racing):
+            self.make_game(f'Artisan {category.name}', 'AR', 'AR', category)
+            self.make_game(f'Indie {category.name}', 'IN', 'BI', category, they_have_made_it='YE')
+            self.make_game(f'Big {category.name}', 'BI', 'BI', category)
+
+    def make_game(self, name, studio_size, publisher_size, category, **fields):
+        from .models import Videogame_common
+
+        game = Videogame_common.objects.create(name=name, for_type=self.game_type, game_type='Indie', **fields)
+        game.studios.add(self.studios[studio_size])
+        game.publishers.add(self.publishers[publisher_size])
+        game.categories.add(category)
+        return game
+
+    def get(self, page, **params):
+        response = self.client.get(reverse(f'filtershop_games:{page}'), params)
+        self.assertEqual(response.status_code, 200, (page, params))
+        return response
+
+    def assertSelected(self, response, label):
+        self.assertContains(response, f'class="badge selected" aria-current="page">{label}</a>', count=1, html=False)
+
+    def test_all_is_selected_without_category(self):
+        for page in self.LIST_PAGES:
+            with self.subTest(page=page):
+                response = self.get(page)
+                self.assertSelected(response, 'All')
+                self.assertNotContains(response, 'aria-current="page">Puzzle')
+
+    def test_selected_category_is_marked(self):
+        for page in self.LIST_PAGES:
+            with self.subTest(page=page):
+                response = self.get(page, category_id=self.puzzle.id)
+                self.assertSelected(response, 'Puzzle')
+                self.assertNotContains(response, 'aria-current="page">All')
+                self.assertNotContains(response, 'aria-current="page">Racing')
+
+    def test_category_filters_every_list(self):
+        expected = {
+            'artisans_games': 'Artisan',
+            'indies_games': 'Indie',
+            'they_made_it': 'Indie',
+            'best_of_the_rest': 'Big',
+        }
+        for page, prefix in expected.items():
+            with self.subTest(page=page):
+                games = [game.name for game in self.get(page, category_id=self.puzzle.id).context['page_obj']]
+                self.assertEqual(games, [f'{prefix} Puzzle'])
+
+    def test_invalid_or_unknown_category_shows_all_games(self):
+        for page in self.LIST_PAGES:
+            for category_id in ('abc', '999999'):
+                with self.subTest(page=page, category_id=category_id):
+                    response = self.get(page, category_id=category_id)
+                    self.assertEqual(len(response.context['page_obj'].object_list), 2)
+                    self.assertSelected(response, 'All')
+                    self.assertIsNone(response.context['selected_category_name'])
+
+    def test_pagination_links_keep_the_category(self):
+        for number in range(9):  # More than one page of artisan games (8 per page)
+            self.make_game(f'Extra artisan {number}', 'AR', 'AR', self.puzzle)
+        response = self.get('artisans_games', category_id=self.puzzle.id)
+        self.assertContains(response, f'?category_id={self.puzzle.id}&page=2')

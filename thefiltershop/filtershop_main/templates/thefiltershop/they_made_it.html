@@ -8,15 +8,7 @@
     <h1>
         They made it!
     </h1>
-    <div class="filter-section">
-        <h2>Filter By Category</h2>
-        <div class="categories-filter">
-        <a href="{% url 'filtershop_games:they_made_it' %}" class="badge">All</a>
-        {% for category in categories %}
-            <a class="badge" href="{% url 'filtershop_games:they_made_it' %}?category_id={{ category.id }}">{{ category.name }}</a>
-        {% endfor %}
-        </div>
-    </div>
+    {% include "thefiltershop/partials/category_filter.html" with list_url_name="filtershop_games:they_made_it" %}
     <div class="col-container">
         <div class="grid-container">
             {% if page_obj.object_list.count > 0 %}

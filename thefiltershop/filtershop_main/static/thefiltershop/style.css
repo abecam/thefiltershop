@@ -606,6 +606,13 @@ a:visited {
     flex-wrap: wrap;
   }
 
+  /* Currently selected category (or "All") */
+  .categories-filter .badge.selected {
+    background-color: #345f68;
+    color: #ffffff;
+    padding: 2px 8px;
+  }
+
   .positive_filter {
     display: inline-block;
     position: relative;

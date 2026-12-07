@@ -5,15 +5,7 @@
 {% block title_content %}Indies' games{% if selected_category_name %} - {{ selected_category_name }}{% endif %}{% endblock %}
 
 {% block content %}
-<div class="filter-section">
-  <h2>Filter By Category</h2>
-  <div class="categories-filter">
-    <a href="{% url 'filtershop_games:indies_games' %}" class="badge">All</a>
-    {% for category in categories %}
-        <a class="badge" href="{% url 'filtershop_games:indies_games' %}?category_id={{ category.id }}">{{ category.name }}</a>
-    {% endfor %}
-  </div>
-</div>
+{% include "thefiltershop/partials/category_filter.html" with list_url_name="filtershop_games:indies_games" %}
 <div class="col-container">
     {% include "thefiltershop/partials/list_of_indies_games.html" with page_obj=page_obj%}
 </div>
