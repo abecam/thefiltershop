@@ -1,0 +1,6 @@
+{# Both gauges of an entity (game, studio, publisher...) side by side, each in its own colored box #}
+<div class="gauges-box">
+    {% include "thefiltershop/partials/gauge_hidden_full_cost.html" with hidden_full_cost_value=entity.hidden_full_cost desc_hidden_full_cost=entity.hidden_full_cost_text %}
+
+    {% include "thefiltershop/partials/gauge_crapometer.html" with crapometer_value=entity.crapometer %}
+</div>
