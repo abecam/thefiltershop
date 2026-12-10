@@ -319,6 +319,63 @@ class GaugeTemplateTests(TestCase):
         self.assertIn('title="Thumb down (negative indicator)"', content)
 
 
+class GaugesBoxTests(TestCase):
+    """Game, studio and publisher pages show the same gauges box (issue #19)."""
+    def setUp(self):
+        from .models import TypeOfEntity, Videogame_common, Studio, Publisher
+
+        company_type = TypeOfEntity.objects.create(name='Company')
+        self.game = Videogame_common.objects.create(name='Gauge Game', for_type=TypeOfEntity.objects.create(name='Game'),
+                                                    game_type='Indie', crapometer=35, hidden_full_cost=55)
+        self.studio = Studio.objects.create(name='Gauge Studio', for_type=company_type, size_of_studio='IN',
+                                            crapometer=20, hidden_full_cost=40)
+        self.publisher = Publisher.objects.create(name='Gauge Publisher', for_type=company_type, size_of_publisher='BI',
+                                                  crapometer=70, hidden_full_cost=80,
+                                                  description_hidden_full_cost='Every level is sold separately')
+
+    def test_hidden_full_cost_text_defaults(self):
+        expected = {
+            0: "None",
+            10: "Slightly more than described",
+            20: "Significantly more than described",
+            40: "Much more than described",
+            60: "A lot more than described, please check before buying!",
+            80: "Extremely high!",
+            100: "Infinite, you cannot finish the game whatever you spend!",
+        }
+        for value, text in expected.items():
+            self.game.hidden_full_cost = value
+            self.assertEqual(self.game.hidden_full_cost_text, text, value)
+
+    def test_hidden_full_cost_text_uses_custom_description(self):
+        self.assertEqual(self.publisher.hidden_full_cost_text, 'Every level is sold separately')
+
+    def assert_gauges_box(self, url, crapometer, hidden_full_cost, hidden_full_cost_text):
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'thefiltershop/partials/gauges.html')
+        content = response.content.decode('utf-8')
+        self.assertEqual(content.count('class="gauges-box"'), 1)
+        self.assertIn('gauge-box--red', content)
+        self.assertIn('gauge-box--teal', content)
+        self.assertIn(f'--gauge-display-value:{crapometer};', content)
+        self.assertIn(f'--gauge-display-value:{hidden_full_cost};', content)
+        self.assertIn(f'Hidden Full Cost: {hidden_full_cost_text}', content)
+        # The size comes from gauge.css, the same for every gauge
+        self.assertNotIn('width:120px', content)
+        self.assertNotIn('width:100px', content)
+
+    def test_game_page(self):
+        self.assert_gauges_box(reverse('filtershop_games:game', args=[self.game.id]), 35, 55, 'Much more than described')
+
+    def test_studio_page(self):
+        self.assert_gauges_box(reverse('filtershop_games:studio', args=[self.studio.id]), 20, 40, 'Much more than described')
+
+    def test_publisher_page(self):
+        self.assert_gauges_box(reverse('filtershop_games:publisher', args=[self.publisher.id]), 70, 80,
+                               'Every level is sold separately')
+
+
 class ViewTests(TestCase):
     def setUp(self):
         from .models import TypeOfEntity, Videogame_common, Studio, Publisher, Image
