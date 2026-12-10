@@ -34,11 +34,14 @@ jobs:
         uses: docker/metadata-action@v4
         with:
           images: ghcr.io/${{ github.repository }}
+          # {{branch}} is empty on pull requests: the branch-prefixed sha tag is only added on
+          # pushes (otherwise the tag starts with "-" and is invalid); PR builds are tagged pr-<number>.
           tags: |
             type=ref,event=branch
+            type=ref,event=pr
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=sha,prefix={{branch}}-
+            type=sha,prefix={{branch}}-,enable=${{ github.event_name == 'push' }}
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and push Docker image
