@@ -101,6 +101,26 @@ class Entity(BaseModel):
     
     tags = models.ManyToManyField(Tag, related_name="%(app_label)s_%(class)s_related_tags", blank=True)
 
+    @property
+    def hidden_full_cost_text(self):
+        """The custom description of the hidden full cost if any, otherwise a default text for its value."""
+        if self.description_hidden_full_cost:
+            return self.description_hidden_full_cost
+        # 0 (none) to 50 (full price again (if not f2p)) to 80 (a lot more) to 100 (infinite, i.e. cannot be won whatever you spend)
+        if self.hidden_full_cost == 0:
+            return "None"
+        elif self.hidden_full_cost < 20:
+            return "Slightly more than described"
+        elif self.hidden_full_cost < 40:
+            return "Significantly more than described"
+        elif self.hidden_full_cost < 60:
+            return "Much more than described"
+        elif self.hidden_full_cost < 80:
+            return "A lot more than described, please check before buying!"
+        elif self.hidden_full_cost < 100:
+            return "Extremely high!"
+        return "Infinite, you cannot finish the game whatever you spend!"
+
     def save(self, *args, **kwargs):
         # save the profile first
         super().save(*args, **kwargs)
