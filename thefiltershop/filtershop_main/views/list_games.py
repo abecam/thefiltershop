@@ -8,82 +8,95 @@ from .view_a_game import game
 
 from ..models import Videogame_common, Game_Category, Studio, Publisher
 
+def get_selected_category(request):
+    """Return the category chosen with ?category_id=, or None if it is missing, not a number or unknown."""
+    category_id = request.GET.get('category_id')
+    if not category_id:
+        return None
+    try:
+        return Game_Category.objects.get(pk=int(category_id))
+    except (ValueError, Game_Category.DoesNotExist):
+        return None
+
+def category_context(selected_category):
+    """Template variables used by the category filter, the page titles and the pagination links."""
+    return {
+        "categories": Game_Category.objects.all(),
+        "selected_category": selected_category.id if selected_category else None,
+        "selected_category_name": selected_category.name if selected_category else None,
+    }
+
 def get_artisans_games(request):
-    game_categories = Game_Category.objects.all()
-    category_id = request.GET.get('category_id')  # Get the selected category ID from the query parameters
+    selected_category = get_selected_category(request)
     page_number = request.GET.get("page")
 
     # Get all artisan games
     list_of_games_artisan = get_all_games_for_size(Studio.SizeInPersons.ARTISAN)
 
     # Apply category filtering if a category is selected
-    if category_id:
-        list_of_games_artisan = list_of_games_artisan.filter(categories__id=category_id)
+    if selected_category:
+        list_of_games_artisan = list_of_games_artisan.filter(categories=selected_category)
 
     paginator = Paginator(list_of_games_artisan, 8)  
 
     page_obj = paginator.get_page(page_number)
-    selected_category_name = Game_Category.objects.filter(id=category_id).values_list('name', flat=True).first() if category_id else None
 
-    context = {"page_obj": page_obj, "categories": game_categories, "selected_category": category_id, "selected_category_name": selected_category_name}
+    context = {"page_obj": page_obj, **category_context(selected_category)}
 
     return render(request, "thefiltershop/artisans_games.html", context)
 
 
 def get_indies_games(request):
-    game_categories = Game_Category.objects.all()
-    category_id = request.GET.get('category_id')  # Get the selected category ID from the query parameters
+    selected_category = get_selected_category(request)
     
     list_of_games_indies = get_all_games_for_size(Studio.SizeInPersons.INDIE)
 
     # Apply category filtering if a category is selected
-    if category_id:
-        list_of_games_indies = list_of_games_indies.filter(categories__id=category_id)
+    if selected_category:
+        list_of_games_indies = list_of_games_indies.filter(categories=selected_category)
         
     paginator = Paginator(list_of_games_indies, 8)
 
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
-    selected_category_name = Game_Category.objects.filter(id=category_id).values_list('name', flat=True).first() if category_id else None
 
-    context = {"page_obj": page_obj, "categories": game_categories, "selected_category": category_id, "selected_category_name": selected_category_name}
+    context = {"page_obj": page_obj, **category_context(selected_category)}
 
     return render(request, "thefiltershop/indies_games.html", context)
 
 def get_artisans_and_indies_games_that_made_it(request):
-    game_categories = Game_Category.objects.all()
-    category_id = request.GET.get('category_id')  # Get the selected category ID from the query parameters
+    selected_category = get_selected_category(request)
     
     list_of_games_that_made_it = get_all_games_that_made_it()
     
     # Apply category filtering if a category is selected
-    if category_id:
-        list_of_games_that_made_it = list_of_games_that_made_it.filter(categories__id=category_id)
+    if selected_category:
+        list_of_games_that_made_it = list_of_games_that_made_it.filter(categories=selected_category)
 
     paginator = Paginator(list_of_games_that_made_it, 25)  # Show 25 contacts per page.
 
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
-    selected_category_name = Game_Category.objects.filter(id=category_id).values_list('name', flat=True).first() if category_id else None
 
-    context = {"page_obj": page_obj, "categories": game_categories, "selected_category": category_id, "selected_category_name": selected_category_name}
+    context = {"page_obj": page_obj, **category_context(selected_category)}
     
     return render(request, "thefiltershop/they_made_it.html", context)
 
 def get_best_of_the_rest(request):
-    game_categories = Game_Category.objects.all()
-    category_id = request.GET.get('category_id')  # Get the selected category ID from the query parameters
+    selected_category = get_selected_category(request)
     
-    # get_all_best_of_the_rest return a list, so the filtering for category needs to be done before.
     list_of_best_of_the_rest = get_all_games_for_size(Studio.SizeInPersons.MEDIUM) | get_all_games_for_size(Studio.SizeInPersons.BIG) | get_all_games_for_size(Studio.SizeInPersons.HUGE)
+
+    # Apply category filtering if a category is selected
+    if selected_category:
+        list_of_best_of_the_rest = list_of_best_of_the_rest.filter(categories=selected_category)
         
     paginator = Paginator(list_of_best_of_the_rest, 25)  # Show 25 contacts per page.
 
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
-    selected_category_name = Game_Category.objects.filter(id=category_id).values_list('name', flat=True).first() if category_id else None
 
-    context = {"page_obj": page_obj, "categories": game_categories, "selected_category": category_id, "selected_category_name": selected_category_name}
+    context = {"page_obj": page_obj, **category_context(selected_category)}
 
     return render(request, "thefiltershop/best_of_the_rest.html", context)
 
