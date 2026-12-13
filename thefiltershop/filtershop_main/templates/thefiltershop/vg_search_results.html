@@ -5,6 +5,9 @@
 {% block title_content %}Search results{% endblock %}
 
 {% block centersimplecolumn %}
+{% if error %}
+    <p>{{ error }}</p>
+{% else %}
     <h2>Artisans' Games</h2>
     <div class="col-container">
         <div class="grid-container">
@@ -173,4 +176,5 @@
         </div>
     </div>
 
+{% endif %}
 {% endblock %}
