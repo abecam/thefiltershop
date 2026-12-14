@@ -121,6 +121,16 @@ class Entity(BaseModel):
             return "Extremely high!"
         return "Infinite, you cannot finish the game whatever you spend!"
 
+    @property
+    def negative_filter_list(self):
+        """Negative filters of this entity. Uses prefetch_related('valueforfilter_set__filter') when the view set it."""
+        return [value.filter for value in self.valueforfilter_set.all() if not value.filter.is_positive]
+
+    @property
+    def positive_filter_list(self):
+        """Positive filters of this entity. Uses prefetch_related('valueforfilter_set__filter') when the view set it."""
+        return [value.filter for value in self.valueforfilter_set.all() if value.filter.is_positive]
+
     def save(self, *args, **kwargs):
         # save the profile first
         super().save(*args, **kwargs)
@@ -293,7 +303,23 @@ class Videogame_common(Entity):
         verbose_name_plural = "Video Games"
         # The indexes are for the parent class Entity
         indexes = []
-    
+
+    TEAM_SIZE_LABELS = {
+        Studio.SizeInPersons.ARTISAN: "Artisan · 5 people or fewer",
+        Studio.SizeInPersons.INDIE: "Indie · 6 to 20 people",
+        Studio.SizeInPersons.MEDIUM: "Medium studio · up to 50 people",
+        Studio.SizeInPersons.BIG: "Big studio · up to 200 people",
+        Studio.SizeInPersons.HUGE: "Huge studio · over 200 people",
+    }
+
+    @property
+    def team_size_label(self):
+        """Plain-words size of the (first) studio, e.g. 'Artisan · 5 people or fewer'. Uses prefetched studios when available."""
+        studios = list(self.studios.all())
+        if not studios:
+            return ""
+        return self.TEAM_SIZE_LABELS.get(studios[0].size_of_studio, "")
+
 # Inline
 ########################################
 class Videogame_rating(BaseModel):

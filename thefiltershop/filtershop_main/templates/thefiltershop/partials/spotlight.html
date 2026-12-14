@@ -1,0 +1,37 @@
+{% comment %}
+A spotlight game on the home page. Needs: game (or None), label (e.g. "Artisan of the week"), image (title image or None), default_headline.
+{% endcomment %}
+{% if game %}
+{% with neg=game.negative_filter_list pos=game.positive_filter_list %}
+<article class="spot">
+    <div class="spot__media">
+        {% if image %}<img src="{{ image.photo.url }}" alt="" width="920" height="430">{% endif %}
+        <span class="spot__badge"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>{{ label }}</span>
+    </div>
+    <div class="spot__body">
+        <div>
+            <h3 class="spot__title"><a href="{% url 'filtershop_games:game' game.id %}">{{ game.name }}</a></h3>
+            <p class="spot__by">
+                {% for studio in game.studios.all %}<a href="{% url 'filtershop_games:studio' studio.id %}">{{ studio.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if game.team_size_label %} · {{ game.team_size_label }}{% endif %}
+            </p>
+        </div>
+        <p>{% if game.headline %}{{ game.headline }}{% else %}{{ default_headline }}{% endif %}</p>
+        {% if neg or pos %}
+            <ul class="chips" aria-label="Filters">
+                {% for filter in neg %}<li class="chip chip--bad"><svg class="icon" aria-hidden="true"><use href="#i-cross"></use></svg>{{ filter.name }}</li>{% endfor %}
+                {% for filter in pos %}<li class="chip chip--good"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>{{ filter.name }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+        {% include "thefiltershop/partials/verdict.html" with negative=neg %}
+        {% include "thefiltershop/partials/gauges.html" with entity=game %}
+        <div class="spot__actions">
+            <a class="btn" href="{% url 'filtershop_games:game' game.id %}">See the game <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        </div>
+    </div>
+</article>
+{% endwith %}
+{% else %}
+<div class="empty">
+    <p><strong>No {{ label|lower }} this week yet.</strong> Every game in this group has a bad practice, or none has been added. Browse <a href="{% url 'filtershop_games:artisans_games' %}">all games</a> instead.</p>
+</div>
+{% endif %}
