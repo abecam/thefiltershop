@@ -1,0 +1,54 @@
+{% comment %}
+Shared body of the four "Discover games" lists.
+Needs: heading, intro, tab (artisans, indies, made_it or rest), list_url_name, page_obj, clean_games, below_the_line_games,
+and the category filter variables (categories, selected_category).
+{% endcomment %}
+<div class="page-redesign">
+    <div class="wrap">
+        <div class="list-head">
+            <h1 class="page-title">{{ heading }}{% if selected_category_name %} - {{ selected_category_name }}{% endif %}</h1>
+            <p>{{ intro }}</p>
+        </div>
+
+        <nav class="tabs" aria-label="Kinds of studios">
+            <a href="{% url 'filtershop_games:artisans_games' %}"{% if tab == "artisans" %} aria-current="page"{% endif %}>Artisans</a>
+            <a href="{% url 'filtershop_games:indies_games' %}"{% if tab == "indies" %} aria-current="page"{% endif %}>Indies</a>
+            <a href="{% url 'filtershop_games:they_made_it' %}"{% if tab == "made_it" %} aria-current="page"{% endif %}>They made it!</a>
+            <a href="{% url 'filtershop_games:best_of_the_rest' %}"{% if tab == "rest" %} aria-current="page"{% endif %}>Best of the rest</a>
+        </nav>
+
+        {% include "thefiltershop/partials/category_filter.html" with list_url_name=list_url_name %}
+
+        {% if error_message %}<p class="empty">{{ error_message }}</p>{% endif %}
+
+        {% if clean_games %}
+            <ul class="card-grid list-grid">
+                {% for game in clean_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
+            </ul>
+        {% elif not below_the_line_games %}
+            <p class="empty list-grid">{% if page_obj.number > 1 %}Nothing more here.{% else %}No games here yet{% if selected_category %} in this category. <a href="{% url list_url_name %}">See all categories</a>{% else %}, but soon!{% endif %}{% endif %}</p>
+        {% endif %}
+
+        {% if below_the_line_games %}
+            <div class="filter-line">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-sink"></use></svg>Below the filter line</h2>
+                <p>These games use bad practices. They are listed so you know before you buy, always under the clean ones. <a href="{% url 'filtershop_games:game_filters' %}">What the filters mean</a></p>
+            </div>
+            <ul class="card-grid">
+                {% for game in below_the_line_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if page_obj.has_other_pages %}
+        <nav class="pager" aria-label="Pages">
+            {% if page_obj.has_previous %}
+                <a class="btn btn--quiet" href="?{% if selected_category %}category_id={{ selected_category }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous page</a>
+            {% endif %}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a class="btn btn--quiet" href="?{% if selected_category %}category_id={{ selected_category }}&{% endif %}page={{ page_obj.next_page_number }}">Next page</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</div>
