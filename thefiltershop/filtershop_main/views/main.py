@@ -6,7 +6,7 @@ from django.db.models import Count
 from datetime import datetime, timedelta, timezone
 import logging
 
-from ..models import Videogame_common, Studio, Publisher, Review
+from ..models import Videogame_common, Studio, Publisher
  
 from filtershop_main.constants import SPOTLIGHT_LIMIT
 
@@ -46,15 +46,12 @@ def index(request):
 
 # What a game card needs, in one query per relation instead of one per card.
 CARD_PREFETCH = ("studios", "image_set", "valueforfilter_set__filter")
-HOME_LIST_SIZE = 8
-HOME_BELOW_THE_LINE_SIZE = 4
+HOME_LIST_SIZE = 4
 
 def get_home_lists(exclude_ids):
-    """The home page lists: clean small games (least known first), games below the filter line, and the latest curator picks."""
-    with_bad_count = Videogame_common.objects.annotate(
-        number_of_bad=Count("valueforfilter", filter=Q(valueforfilter__filter__is_positive=False), distinct=True))
-
-    fresh_games = (with_bad_count
+    """The home page list: a few clean games from small studios, least known first. Games with bad practices are not on the home page."""
+    fresh_games = (Videogame_common.objects
+                   .annotate(number_of_bad=Count("valueforfilter", filter=Q(valueforfilter__filter__is_positive=False), distinct=True))
                    .filter(studios__size_of_studio__in=[Studio.SizeInPersons.ARTISAN, Studio.SizeInPersons.INDIE],
                            they_have_made_it=Videogame_common.TheyHaveMadeIt.NO, number_of_bad=0)
                    .exclude(pk__in=exclude_ids)
@@ -62,16 +59,7 @@ def get_home_lists(exclude_ids):
                    .order_by("known_popularity", "name")
                    .prefetch_related(*CARD_PREFETCH)[:HOME_LIST_SIZE])
 
-    below_the_line_games = (with_bad_count
-                            .filter(number_of_bad__gt=0)
-                            .order_by("known_popularity", "name")
-                            .prefetch_related(*CARD_PREFETCH)[:HOME_BELOW_THE_LINE_SIZE])
-
-    latest_picks = (Review.objects.filter(note__gt=0)
-                    .select_related("profile", "game")
-                    .order_by("-date_creation")[:3])
-
-    return {"fresh_games": fresh_games, "below_the_line_games": below_the_line_games, "latest_picks": latest_picks}
+    return {"fresh_games": fresh_games}
 
 def get_game_for_spotlight(max_size_of_studio) :
     if not isinstance(max_size_of_studio, Studio.SizeInPersons):

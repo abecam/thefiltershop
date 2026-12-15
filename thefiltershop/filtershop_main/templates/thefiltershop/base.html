@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %} · The Buoy</title>
     <meta name="description" content="The Buoy: small and honest games first, games with bad practices below the filter line.">
-    <meta name="theme-color" content="#e9f8f1">
+    <meta name="theme-color" content="#102a3d">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'thefiltershop/apple-touch-icon.png' %}">
     <link rel="icon" type="image/png" sizes="96x96" href="{% static 'thefiltershop/favicon-96x96.png' %}">
     <link rel="icon" type="image/svg+xml" href="{% static 'thefiltershop/favicon.svg' %}">
     <link rel="manifest" href="{% static 'thefiltershop/site.webmanifest' %}">
     <link rel="preload" href="{% static 'thefiltershop/BroshK.ttf' %}" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="{% static 'thefiltershop/GlametrixBold.otf' %}" as="font" type="font/otf" crossorigin>
     {% block legacy_css %}<link rel="stylesheet" href="{% static 'thefiltershop/style.css' %}">{% endblock %}
     <link rel="stylesheet" href="{% static 'thefiltershop/gauge.css' %}">
     <link rel="stylesheet" href="{% static 'thefiltershop/buoy.css' %}">
@@ -28,16 +29,17 @@
         </a>
         <nav class="main-nav" aria-label="Main">
             <ul>
-                <li><a href="{% url 'filtershop_games:artisans_games' %}"{% if page in " artisans_games indies_games they_made_it best_of_the_rest game studio publisher a_random_artisan_game a_random_indie_game videogames_search " %} aria-current="page"{% endif %}>Discover games</a></li>
+                <li><a href="{% url 'filtershop_games:artisans_games' %}"{% if page in " artisans_games indies_games they_made_it best_of_the_rest game studio publisher a_random_artisan_game a_random_indie_game videogames_search " %} aria-current="page"{% endif %}>Games</a></li>
                 <li><a href="{% url 'filtershop_games:game_filters' %}"{% if page in " game_filters all_filters one_filter " %} aria-current="page"{% endif %}>Filters</a></li>
-                <li><a href="{% url 'filtershop_games:curators' %}"{% if page in " curators a_recommender a_recommender_sponsor our_sponsors " %} aria-current="page"{% endif %}>Curators &amp; picks</a></li>
+                <li><a href="{% url 'filtershop_games:curators' %}"{% if page in " curators a_recommender a_recommender_sponsor our_sponsors " %} aria-current="page"{% endif %}>Curators</a></li>
+                <li><a href="{% url 'filtershop_games:hall_of_shame' %}"{% if page == " hall_of_shame " %} aria-current="page"{% endif %}>Hall of Shame</a></li>
                 <li><a href="{% url 'filtershop_games:giveaway' %}"{% if page == " giveaway " %} aria-current="page"{% endif %}>Giveaway</a></li>
             </ul>
         </nav>
         <form class="search" action="{% url 'filtershop_games:videogames_search' %}" method="get" role="search">
-            <label class="visually-hidden" for="keywords">Search games</label>
-            <svg class="icon search__icon" aria-hidden="true"><use href="#i-search"></use></svg>
-            <input id="keywords" name="keywords" type="search" value="{{ request.GET.keywords }}" minlength="3" required placeholder="Search games, at least 3 letters">
+            <label class="visually-hidden" for="keywords">Search games, studios and filters</label>
+            <input id="keywords" name="keywords" type="search" value="{{ request.GET.keywords }}" minlength="3" required placeholder="Search games, studios, filters">
+            <button type="submit" class="search__go"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span class="visually-hidden">Search</span></button>
         </form>
     </div>
 </header>
@@ -53,45 +55,22 @@
 
 <footer class="site-footer">
     <div class="wrap site-footer__inner">
-        <div class="site-footer__about">
-            <a class="logo logo--small" href="{% url 'filtershop_games:index' %}"><span class="logo__accent">T</span>he <span class="logo__accent">B</span>uo<span class="logo__accent">y</span></a>
-            <p>Small and honest games first. Games with bad practices sink below the filter line. Open source, run by an artisan.</p>
-        </div>
-        <nav class="site-footer__links" aria-label="About The Buoy">
-            <h2>About</h2>
-            <ul>
-                <li><a href="{% url 'filtershop_games:explanations' %}">How it works</a></li>
-                <li><a href="{% url 'filtershop_games:who_are_we' %}">Who we are</a></li>
-                <li><a href="{% url 'filtershop_games:cvga' %}">CVGA, the artisans' collective</a></li>
-                <li><a href="{% url 'filtershop_games:hall_of_shame' %}">Hall of Shame</a></li>
-            </ul>
-        </nav>
-        <nav class="site-footer__links" aria-label="Help the project">
-            <h2>Help the project</h2>
-            <ul>
-                <li><a href="https://ko-fi.com/Q5Q652EWX" rel="noopener">Support us on Ko-fi</a></li>
-                <li><a href="https://github.com/abecam/thefiltershop" rel="noopener">Contribute on GitHub</a></li>
-                <li><a href="https://www.reddit.com/r/TheBuoy/" rel="noopener">Talk with us on Reddit</a></li>
-                <li><a href="https://store.steampowered.com/app/1378660/NYAF/" rel="noopener">Play our own game, NYAF</a></li>
-            </ul>
-        </nav>
-        <nav class="site-footer__links" aria-label="Legal">
-            <h2>The small print</h2>
-            <ul>
-                <li><a href="{% url 'filtershop_games:privacy_policy' %}">Privacy policy</a></li>
-                <li><a href="/api/">Public API</a></li>
-                <li>Logo font by <a href="https://www.glukfonts.pl/" rel="noopener">Gluk</a></li>
-            </ul>
-        </nav>
+        <p class="site-footer__about"><span class="logo logo--small"><span class="logo__accent">T</span>he <span class="logo__accent">B</span>uo<span class="logo__accent">y</span></span> Small and honest games first. Open source, run by an artisan.</p>
+        <ul class="site-footer__links">
+            <li><a href="{% url 'filtershop_games:explanations' %}">How it works</a></li>
+            <li><a href="{% url 'filtershop_games:explanations' %}">List your game</a></li>
+            <li><a href="{% url 'filtershop_games:who_are_we' %}">Who we are</a></li>
+            <li><a href="{% url 'filtershop_games:cvga' %}">CVGA</a></li>
+            <li><a href="https://ko-fi.com/Q5Q652EWX" rel="noopener">Support us on Ko-fi</a></li>
+            <li><a href="https://github.com/abecam/thefiltershop" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.reddit.com/r/TheBuoy/" rel="noopener">Reddit</a></li>
+            <li><a href="https://store.steampowered.com/app/1378660/NYAF/" rel="noopener">Our game, NYAF</a></li>
+            <li><a href="{% url 'filtershop_games:privacy_policy' %}">Privacy</a></li>
+            <li><a href="/api/">API</a></li>
+        </ul>
+        <p class="site-footer__credit">Logo font by <a href="https://www.glukfonts.pl/" rel="noopener">Gluk</a>.</p>
     </div>
 </footer>
-
-<nav class="bottom-nav" aria-label="Main, on small screens">
-    <a href="{% url 'filtershop_games:artisans_games' %}"{% if page in " artisans_games indies_games they_made_it best_of_the_rest game studio publisher a_random_artisan_game a_random_indie_game videogames_search " %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg>Discover</a>
-    <a href="{% url 'filtershop_games:game_filters' %}"{% if page in " game_filters all_filters one_filter " %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>Filters</a>
-    <a href="{% url 'filtershop_games:curators' %}"{% if page in " curators a_recommender a_recommender_sponsor our_sponsors " %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>Picks</a>
-    <a href="{% url 'filtershop_games:giveaway' %}"{% if page == " giveaway " %} aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-gift"></use></svg>Giveaway</a>
-</nav>
 {% endwith %}
 
 {% url "cookie_consent_cookie_group_list" as url_cookies %}

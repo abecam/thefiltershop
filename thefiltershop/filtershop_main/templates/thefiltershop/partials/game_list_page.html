@@ -1,5 +1,5 @@
 {% comment %}
-Shared body of the four "Discover games" lists.
+Shared body of the four game lists.
 Needs: heading, intro, tab (artisans, indies, made_it or rest), list_url_name, page_obj, clean_games, below_the_line_games,
 and the category filter variables (categories, selected_category).
 {% endcomment %}
@@ -22,19 +22,19 @@ and the category filter variables (categories, selected_category).
         {% if error_message %}<p class="empty">{{ error_message }}</p>{% endif %}
 
         {% if clean_games %}
-            <ul class="card-grid list-grid">
+            <ul class="game-list">
                 {% for game in clean_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
             </ul>
         {% elif not below_the_line_games %}
-            <p class="empty list-grid">{% if page_obj.number > 1 %}Nothing more here.{% else %}No games here yet{% if selected_category %} in this category. <a href="{% url list_url_name %}">See all categories</a>{% else %}, but soon!{% endif %}{% endif %}</p>
+            <p class="empty">{% if page_obj.number > 1 %}Nothing more here.{% else %}No games here yet{% if selected_category %} in this category. <a href="{% url list_url_name %}">See all categories</a>{% else %}, but soon!{% endif %}{% endif %}</p>
         {% endif %}
 
         {% if below_the_line_games %}
             <div class="filter-line">
-                <h2><svg class="icon" aria-hidden="true"><use href="#i-sink"></use></svg>Below the filter line</h2>
-                <p>These games use bad practices. They are listed so you know before you buy, always under the clean ones. <a href="{% url 'filtershop_games:game_filters' %}">What the filters mean</a></p>
+                <h2>Below the filter line</h2>
+                <p>These games use bad practices. They stay listed so you know before you buy, always under the clean ones. <a href="{% url 'filtershop_games:game_filters' %}">What the filters mean</a></p>
             </div>
-            <ul class="card-grid">
+            <ul class="game-list game-list--sunk">
                 {% for game in below_the_line_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
             </ul>
         {% endif %}

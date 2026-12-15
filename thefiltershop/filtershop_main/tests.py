@@ -788,9 +788,8 @@ class FilterLineTests(TestCase):
 
     def test_negative_filters_are_shown_on_the_card(self):
         response = self.get('artisans_games')
-        self.assertContains(response, 'chip chip--bad')
-        self.assertContains(response, 'Pay to win')
-        self.assertContains(response, '1 bad practice: Pay to win')
+        self.assertContains(response, '<ul class="filter-bars" aria-label="Bad practices">')
+        self.assertContains(response, '<li class="filter-bar">Pay to win</li>', html=False)
 
     def test_no_filter_line_when_every_game_is_clean(self):
         from .models import ValueForFilter
@@ -800,14 +799,13 @@ class FilterLineTests(TestCase):
         self.assertEqual(response.context['below_the_line_games'], [])
         self.assertNotContains(response, 'Below the filter line')
 
-    def test_home_lists_split_clean_and_filtered_games(self):
+    def test_home_lists_only_clean_games(self):
         response = self.client.get(reverse('filtershop_games:index'))
         self.assertEqual(response.status_code, 200)
         fresh = [game.name for game in response.context['fresh_games']]
-        below = [game.name for game in response.context['below_the_line_games']]
         self.assertNotIn('Filtered Artisan', fresh)
-        self.assertIn('Filtered Artisan', below)
         self.assertNotIn('Big Game', fresh)  # only artisans and indies in the fresh list
+        self.assertNotContains(response, 'Below the filter line')  # the home page shows no filtered games
 
     def test_team_size_label(self):
         self.assertEqual(self.filtered.team_size_label, 'Artisan · 5 people or fewer')

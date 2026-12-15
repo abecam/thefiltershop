@@ -1,47 +1,23 @@
 {% comment %}
-A game in a list. Negative filters are always shown on the card, never hidden.
+A game in a list, as one row: image (with its filter bars), name, who made it, headline, good points and both scores.
+The whole row opens the game. Negative filters are always shown, never hidden.
 Needs: game. Views should prefetch 'studios', 'image_set' and 'valueforfilter_set__filter'.
 {% endcomment %}
 {% with neg=game.negative_filter_list pos=game.positive_filter_list image=game.image_set.all.0 %}
-<article class="game-card{% if neg %} game-card--sunk{% endif %}">
-    <div class="game-card__media">
+<article class="game-row{% if neg %} game-row--sunk{% endif %}">
+    <div class="game-row__media">
         {% if image %}<img src="{{ image.photo.url }}" alt="" loading="lazy" width="460" height="215">{% endif %}
+        {% if neg %}{% include "thefiltershop/partials/filter_bars.html" with filters=neg %}{% endif %}
     </div>
-    <div class="game-card__body">
-        <div>
-            <h3 class="game-card__title"><a class="game-card__link" href="{% url 'filtershop_games:game' game.id %}">{{ game.name }}</a></h3>
-            <p class="game-card__meta">
-                <svg class="icon" aria-hidden="true"><use href="#i-people"></use></svg>
-                <span>{% for studio in game.studios.all %}{{ studio.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if game.team_size_label %} · {{ game.team_size_label }}{% endif %}</span>
-            </p>
-        </div>
-        {% if neg %}
-            <ul class="chips" aria-label="Bad practices">
-                {% for filter in neg|slice:":3" %}
-                    <li class="chip chip--bad"><svg class="icon" aria-hidden="true"><use href="#i-cross"></use></svg>{{ filter.name }}</li>
-                {% endfor %}
-                {% if neg|length > 3 %}<li class="chip chip--more">+{{ neg|length|add:"-3" }} more</li>{% endif %}
-            </ul>
-        {% elif pos %}
-            <ul class="chips" aria-label="Good points">
-                {% for filter in pos|slice:":3" %}
-                    <li class="chip chip--good"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>{{ filter.name }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-        <div class="game-card__foot">
-            {% include "thefiltershop/partials/verdict.html" with negative=neg %}
-            <dl class="scores">
-                <div class="score">
-                    <dt>Crapometer</dt>
-                    <dd><span class="score__bar{% if game.crapometer >= 40 %} score__bar--high{% endif %}" aria-hidden="true"><span style="--value: {{ game.crapometer }}"></span></span>{{ game.crapometer }}</dd>
-                </div>
-                <div class="score">
-                    <dt>Hidden full cost</dt>
-                    <dd><span class="score__bar{% if game.hidden_full_cost >= 40 %} score__bar--high{% endif %}" aria-hidden="true"><span style="--value: {{ game.hidden_full_cost }}"></span></span>{{ game.hidden_full_cost }}</dd>
-                </div>
-            </dl>
-        </div>
+    <div class="game-row__body">
+        <h3 class="game-row__title"><a class="game-row__link" href="{% url 'filtershop_games:game' game.id %}">{{ game.name }}</a></h3>
+        <p class="game-row__by">{% for studio in game.studios.all %}{{ studio.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if game.team_size_label %} · {{ game.team_size_label }}{% endif %}</p>
+        {% if game.headline %}<p class="game-row__headline">{{ game.headline }}</p>{% endif %}
+        {% if pos %}<p class="game-row__good"><span class="visually-hidden">Good points: </span>{% for filter in pos %}{{ filter.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
     </div>
+    <dl class="game-row__scores">
+        <div{% if game.crapometer >= 40 %} class="is-high"{% endif %}><dt>Crapometer</dt><dd>{{ game.crapometer }}</dd></div>
+        <div{% if game.hidden_full_cost >= 40 %} class="is-high"{% endif %}><dt>Hidden cost</dt><dd>{{ game.hidden_full_cost }}</dd></div>
+    </dl>
 </article>
 {% endwith %}

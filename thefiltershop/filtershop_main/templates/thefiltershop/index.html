@@ -1,99 +1,56 @@
-{% extends "thefiltershop/base.html" %}
+{% extends "thefiltershop/base_page.html" %}
 
 {% block title %}Small and honest games first{% endblock %}
-{% block legacy_css %}{% endblock %}
-{% block page_heading %}{% endblock %}
 
-{% block main_content %}
-<div class="page-redesign">
-    <div class="wrap">
+{% block page %}
+<h1 class="visually-hidden">The Buoy: small and honest games first</h1>
 
-        <section class="hello" aria-labelledby="hello-title">
-            <div>
-                <h1 id="hello-title">Small games first. Bad practices below the line.</h1>
-                <p>The Buoy lists games from tiny studios before popular ones, and sinks games that use pay to win, loot boxes or fake ads below the filter line.</p>
-            </div>
-            {% if giveaway_already_participated_today %}
-                <p class="hello__done"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>You are in today's giveaway</p>
-            {% else %}
-                <a class="btn" href="{% url 'filtershop_games:giveaway' %}"><svg class="icon" aria-hidden="true"><use href="#i-gift"></use></svg>Join today's giveaway</a>
-            {% endif %}
-        </section>
-
-        <section class="section" aria-labelledby="spotlight-title">
-            <div class="section__head">
-                <div>
-                    <h2 id="spotlight-title">This week's spotlight</h2>
-                    <p>One game by an artisan studio and one by an indie studio, both with no bad practices.</p>
-                </div>
-            </div>
-            <div class="spotlight-grid">
-                {% include "thefiltershop/partials/spotlight.html" with game=artisan_of_the_week image=artisan_of_the_week_title_image label="Artisan of the week" default_headline="Developed with love by an artisan" %}
-                {% include "thefiltershop/partials/spotlight.html" with game=indie_of_the_week image=indie_of_the_week_title_image label="Indie of the week" default_headline="Developed with love by an indie studio" %}
-            </div>
-        </section>
-
-        <section class="section" aria-labelledby="fresh-title">
-            <div class="section__head">
-                <div>
-                    <h2 id="fresh-title">Fresh from artisans and indies</h2>
-                    <p>Least known first: the fewer people know a game, the higher it sits.</p>
-                </div>
-                <a class="section__more" href="{% url 'filtershop_games:a_random_artisan_game' %}">Surprise me with a random game</a>
-            </div>
-            {% if fresh_games %}
-                <ul class="card-grid">
-                    {% for game in fresh_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
-                </ul>
-            {% else %}
-                <p class="empty">No clean games from small studios yet. Know one? <a href="{% url 'filtershop_games:explanations' %}">Tell us how to list it</a>.</p>
-            {% endif %}
-            <p class="section__more list-more"><a href="{% url 'filtershop_games:artisans_games' %}">See all artisan games</a> · <a href="{% url 'filtershop_games:indies_games' %}">See all indie games</a></p>
-        </section>
-
-        {% if below_the_line_games %}
-        <section aria-labelledby="below-title">
-            <div class="filter-line">
-                <h2 id="below-title"><svg class="icon" aria-hidden="true"><use href="#i-sink"></use></svg>Below the filter line</h2>
-                <p>These games use bad practices. We still list them so you know before you buy, but they always sink under the clean ones. <a href="{% url 'filtershop_games:game_filters' %}">What the filters mean</a></p>
-            </div>
-            <ul class="card-grid">
-                {% for game in below_the_line_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
-            </ul>
-        </section>
-        {% endif %}
-
-        {% if latest_picks %}
-        <section class="section" aria-labelledby="picks-title">
-            <div class="section__head">
-                <h2 id="picks-title">Latest curator picks</h2>
-                <a class="section__more" href="{% url 'filtershop_games:curators' %}">Meet our curators</a>
-            </div>
-            <ul class="picks">
-                {% for review in latest_picks %}
-                <li class="pick">
-                    <blockquote>{{ review.review_txt|truncatewords:30 }}</blockquote>
-                    <p class="pick__who">
-                        {% if review.profile.avatar %}<img src="{{ review.profile.avatar.url }}" alt="" width="40" height="40" loading="lazy">{% endif %}
-                        <span><strong>{{ review.profile.full_name }}</strong>on <a href="{% url 'filtershop_games:game' review.game.id %}">{{ review.game.name }}</a></span>
-                    </p>
-                </li>
-                {% endfor %}
-            </ul>
-        </section>
-        {% endif %}
-
-        <section class="section studio-cta" aria-labelledby="studio-title">
-            <div>
-                <h2 id="studio-title">Made a small game? List it here, for free.</h2>
-                <p>Send us your store page and a review key. Small studios get free visibility, curator reviews and a place in the daily giveaway. Just be honest about how your game makes money.</p>
-            </div>
-            <div class="studio-cta__actions">
-                <a class="btn" href="{% url 'filtershop_games:explanations' %}">How to list a game</a>
-                <a class="btn btn--quiet" href="{% url 'filtershop_games:cvga' %}">Join CVGA</a>
-            </div>
-        </section>
-
+<section class="section section--first" aria-labelledby="spotlight-title">
+    <div class="section__head">
+        <h2 id="spotlight-title">This week's spotlight</h2>
+        <a href="{% url 'filtershop_games:a_random_artisan_game' %}">Show me a random artisan game</a>
     </div>
+    <div class="feature-grid">
+        {% include "thefiltershop/partials/spotlight.html" with game=artisan_of_the_week image=artisan_of_the_week_title_image label="Artisan of the week" default_headline="Developed with love by an artisan" %}
+        {% include "thefiltershop/partials/spotlight.html" with game=indie_of_the_week image=indie_of_the_week_title_image label="Indie of the week" default_headline="Developed with love by an indie studio" %}
+    </div>
+</section>
+
+<div class="home-split section">
+    <section aria-labelledby="fresh-title">
+        <div class="section__head">
+            <h2 id="fresh-title">Least known, from small studios</h2>
+            <p class="section__links"><a href="{% url 'filtershop_games:artisans_games' %}">All artisans' games</a> <a href="{% url 'filtershop_games:indies_games' %}">All indies' games</a></p>
+        </div>
+        {% if fresh_games %}
+            <ul class="game-list">
+                {% for game in fresh_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No games from small studios yet. Know one? <a href="{% url 'filtershop_games:explanations' %}">Here is how to list it</a>.</p>
+        {% endif %}
+    </section>
+
+    <aside class="home-aside" aria-label="About The Buoy">
+        <div class="side-box">
+            <h2>How it works</h2>
+            <p>The least known games float to the top. Popularity weighs a game down, and bad practices like pay to win, loot boxes or fake ads sink it below the filter line.</p>
+            <p><a href="{% url 'filtershop_games:explanations' %}">Read how we filter</a></p>
+        </div>
+        <div class="side-box">
+            <h2>Daily giveaway</h2>
+            {% if giveaway_already_participated_today %}
+                <p>You are in today's draw. Come back tomorrow for another chance.</p>
+            {% else %}
+                <p>A Steam key from a small studio, every day.</p>
+                <a class="btn btn--block" href="{% url 'filtershop_games:giveaway' %}">Join today's draw</a>
+            {% endif %}
+        </div>
+        <div class="side-box">
+            <h2>Made a small game?</h2>
+            <p>Listing is free for artisans and small indies. We ask for honesty about how your game makes money.</p>
+            <p><a href="{% url 'filtershop_games:explanations' %}">List your game</a></p>
+        </div>
+    </aside>
 </div>
 {% endblock %}
