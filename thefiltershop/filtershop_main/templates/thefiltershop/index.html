@@ -15,28 +15,17 @@
     </div>
 </section>
 
-<div class="home-split section">
-    <section aria-labelledby="fresh-title">
-        <div class="section__head">
-            <h2 id="fresh-title">Least known, from small studios</h2>
-            <p class="section__links"><a href="{% url 'filtershop_games:artisans_games' %}">All artisans' games</a> <a href="{% url 'filtershop_games:indies_games' %}">All indies' games</a></p>
-        </div>
-        {% if fresh_games %}
-            <ul class="game-list">
-                {% for game in fresh_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
-            </ul>
-        {% else %}
-            <p class="empty">No games from small studios yet. Know one? <a href="{% url 'filtershop_games:explanations' %}">Here is how to list it</a>.</p>
-        {% endif %}
-    </section>
-
-    <div class="home-aside">
-        <div class="side-box">
-            <h2>How it works</h2>
-            <p>The least known games float to the top. Popularity weighs a game down, and bad practices like pay to win, loot boxes or fake ads sink it below the filter line.</p>
-            <p><a href="{% url 'filtershop_games:explanations' %}">Read how we filter</a> · <a href="{% url 'filtershop_games:explanations' %}">List your game</a></p>
-        </div>
-        {% include "thefiltershop/partials/site_aside.html" %}
+<section class="section" aria-labelledby="fresh-title">
+    <div class="section__head">
+        <h2 id="fresh-title">Least known, from small studios</h2>
+        <p class="section__links"><a href="{% url 'filtershop_games:artisans_games' %}">All artisans' games</a> <a href="{% url 'filtershop_games:indies_games' %}">All indies' games</a></p>
     </div>
-</div>
+    {% if fresh_games %}
+        <ul class="game-list">
+            {% for game in fresh_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">No games from small studios yet. Know one? <a href="{% url 'filtershop_games:explanations' %}">Here is how to list it</a>.</p>
+    {% endif %}
+</section>
 {% endblock %}

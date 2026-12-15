@@ -1,0 +1,27 @@
+{% load static %}
+{% comment %}
+Right side column, as on the original site: how the Buoy works and the ways to help us.
+{% endcomment %}
+<aside class="site-aside site-aside--right" aria-label="How it works and ways to help us">
+    <section class="side-box side-box--about" aria-labelledby="aside-how">
+        <h2 id="aside-how">How it works</h2>
+        <p>The least known games float to the top. Popularity weighs a game down, and bad practices like pay to win, loot boxes or fake ads sink it below the filter line.</p>
+        <ul class="side-links">
+            <li><a href="{% url 'filtershop_games:explanations' %}">Read how we filter</a></li>
+            <li><a href="{% url 'filtershop_games:explanations' %}">Made a small game? List it</a></li>
+        </ul>
+    </section>
+
+    <section class="side-box side-box--help" aria-labelledby="aside-help">
+        <h2 id="aside-help">Various ways to help us</h2>
+        <a class="kofi" href="https://ko-fi.com/Q5Q652EWX" rel="noopener"><img src="https://storage.ko-fi.com/cdn/kofi5.png?v=6" alt="Buy us a coffee at ko-fi.com" width="143" height="36" loading="lazy"></a>
+        <a class="help-link" href="https://github.com/abecam/thefiltershop" rel="noopener">
+            <img src="{% static 'thefiltershop/github-mark.svg' %}" alt="" width="28" height="28">
+            <span>Be part of the project on GitHub</span>
+        </a>
+        <a class="help-link help-link--game" href="https://store.steampowered.com/app/1378660/NYAF/" rel="noopener">
+            <img src="{% static 'thefiltershop/images/NYAF_capsule.jpg' %}" alt="" loading="lazy">
+            <span>Check our game NYAF: wishlist or buy it on Steam</span>
+        </a>
+    </section>
+</aside>

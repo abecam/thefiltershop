@@ -1,0 +1,35 @@
+{% comment %}
+Left side column, as on the original site: daily giveaway, random games, recommendations and the little animation.
+Shown left of the page on wide screens, in the right column on medium screens, under the page on phones.
+{% endcomment %}
+<aside class="site-aside site-aside--left" aria-label="Giveaway, random games and recommendations">
+    <section class="side-box side-box--giveaway" aria-labelledby="aside-giveaway">
+        <h2 id="aside-giveaway">Daily giveaway</h2>
+        {% if giveaway_already_participated_today %}
+            <p>Thanks for participating! Come back tomorrow for another chance.</p>
+        {% else %}
+            <p>A Steam key from a small studio, every day.</p>
+            <a class="btn btn--dark btn--block" href="{% url 'filtershop_games:giveaway' %}">Register for the giveaway</a>
+        {% endif %}
+    </section>
+
+    <section class="side-box side-box--random" aria-labelledby="aside-random">
+        <h2 id="aside-random">Random non-filtered games!</h2>
+        <div class="side-box__buttons">
+            <a class="btn btn--block" href="{% url 'filtershop_games:a_random_artisan_game' %}">Pick an artisan game!</a>
+            <a class="btn btn--block" href="{% url 'filtershop_games:a_random_indie_game' %}">Pick an indie game!</a>
+        </div>
+    </section>
+
+    <section class="side-box side-box--recommend" aria-labelledby="aside-recommendations">
+        <h2 id="aside-recommendations">See recommendations from</h2>
+        <ul class="side-links">
+            <li><a href="{% url 'filtershop_games:a_recommender' %}?level_of_contribution=CUR">Our curators</a></li>
+            <li><a href="{% url 'filtershop_games:a_recommender_sponsor' %}">Our sponsors</a></li>
+            <li><a href="{% url 'filtershop_games:a_recommender' %}?level_of_contribution=SSU">Our super-supporters</a></li>
+            <li><a href="{% url 'filtershop_games:a_recommender' %}?level_of_contribution=SU">Our supporters</a></li>
+        </ul>
+    </section>
+
+    {% include "thefiltershop/partials/_little_anim.html" %}
+</aside>

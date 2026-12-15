@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %} · The Buoy</title>
     <meta name="description" content="The Buoy: small and honest games first, games with bad practices below the filter line.">
-    <meta name="theme-color" content="#102a3d">
+    <meta name="theme-color" content="#d5ffee">
     <link rel="apple-touch-icon" sizes="180x180" href="{% static 'thefiltershop/apple-touch-icon.png' %}">
     <link rel="icon" type="image/png" sizes="96x96" href="{% static 'thefiltershop/favicon-96x96.png' %}">
     <link rel="icon" type="image/svg+xml" href="{% static 'thefiltershop/favicon.svg' %}">
@@ -23,39 +23,59 @@
 
 {% with page=" "|add:request.resolver_match.url_name|add:" " %}{# padded with spaces so "game" does not match "game_filters" #}
 <header class="site-header">
-    <div class="wrap site-header__inner">
+    <div class="site-header__top">
         <a class="logo" href="{% url 'filtershop_games:index' %}" aria-label="The Buoy, home">
-            <span class="logo__accent">T</span>he <span class="logo__accent">B</span>uo<span class="logo__accent">y</span>
+            <span class="logo__red">T</span>he <span class="logo__red">B</span>uo<span class="logo__red">y</span>
         </a>
-        <nav class="main-nav" aria-label="Main">
-            <ul>
-                <li><a href="{% url 'filtershop_games:artisans_games' %}"{% if page in " artisans_games indies_games they_made_it best_of_the_rest game studio publisher a_random_artisan_game a_random_indie_game videogames_search " %} aria-current="page"{% endif %}>Games</a></li>
-                <li><a href="{% url 'filtershop_games:game_filters' %}"{% if page in " game_filters all_filters one_filter " %} aria-current="page"{% endif %}>Filters</a></li>
-                <li><a href="{% url 'filtershop_games:curators' %}"{% if page in " curators a_recommender a_recommender_sponsor our_sponsors " %} aria-current="page"{% endif %}>Curators</a></li>
-                <li><a href="{% url 'filtershop_games:hall_of_shame' %}"{% if page == " hall_of_shame " %} aria-current="page"{% endif %}>Hall of Shame</a></li>
-                <li><a href="{% url 'filtershop_games:giveaway' %}"{% if page == " giveaway " %} aria-current="page"{% endif %}>Giveaway</a></li>
-            </ul>
-        </nav>
         <form class="search" action="{% url 'filtershop_games:videogames_search' %}" method="get" role="search">
             <label class="visually-hidden" for="keywords">Search games, studios and filters</label>
             <input id="keywords" name="keywords" type="search" value="{{ request.GET.keywords }}" minlength="3" required placeholder="Search games, studios, filters">
             <button type="submit" class="search__go"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span class="visually-hidden">Search</span></button>
         </form>
     </div>
+    <p class="site-strip"><span>Let the hidden gems become visible</span></p>
+    <nav class="main-nav" aria-label="Main">
+        <ul>
+            <li><a href="{% url 'filtershop_games:index' %}"{% if page == " index " %} aria-current="page"{% endif %}>Under the spotlight!</a></li>
+            <li><a href="{% url 'filtershop_games:artisans_games' %}"{% if page in " artisans_games a_random_artisan_game " %} aria-current="page"{% endif %}>Artisans' games</a></li>
+            <li><a href="{% url 'filtershop_games:indies_games' %}"{% if page in " indies_games a_random_indie_game " %} aria-current="page"{% endif %}>Indies' games</a></li>
+            <li><a href="{% url 'filtershop_games:they_made_it' %}"{% if page == " they_made_it " %} aria-current="page"{% endif %}>They made it!</a></li>
+            <li><a href="{% url 'filtershop_games:best_of_the_rest' %}"{% if page == " best_of_the_rest " %} aria-current="page"{% endif %}>Best of the rest</a></li>
+            <li><a href="{% url 'filtershop_games:game_filters' %}"{% if page in " game_filters all_filters one_filter " %} aria-current="page"{% endif %}>Filters</a></li>
+            <li><a href="{% url 'filtershop_games:hall_of_shame' %}"{% if page == " hall_of_shame " %} aria-current="page"{% endif %}>Hall of Shame!</a></li>
+            <li><a href="{% url 'filtershop_games:curators' %}"{% if page in " curators a_recommender a_recommender_sponsor our_sponsors " %} aria-current="page"{% endif %}>Our curators</a></li>
+            <li><a class="main-nav__giveaway" href="{% url 'filtershop_games:giveaway' %}"{% if page == " giveaway " %} aria-current="page"{% endif %}>{% if giveaway_already_participated_today %}Giveaway: you're in today{% else %}Daily giveaway{% endif %}</a></li>
+            <li><a href="{% url 'filtershop_games:explanations' %}"{% if page == " explanations " %} aria-current="page"{% endif %}>How it works</a></li>
+            <li><a href="{% url 'filtershop_games:who_are_we' %}"{% if page == " who_are_we " %} aria-current="page"{% endif %}>Who are we</a></li>
+            <li><a href="{% url 'filtershop_games:cvga' %}"{% if page == " cvga " %} aria-current="page"{% endif %}>What is CVGA?</a></li>
+        </ul>
+    </nav>
 </header>
 
+{% comment %}
+The page sits between the two side columns of the original site. Wide screens show both columns, medium screens stack
+them on the right, phones put them under the page. Pages with their own side column (game, studio, publisher) set
+grid_class to site-grid--detail, which keeps the site columns under the page until the screen is wide enough.
+The yellow Giveaway item in the menu keeps the daily giveaway in sight on every page, whatever the screen.
+{% endcomment %}
 <main id="main" class="page" tabindex="-1">
-    {% block page_heading %}
-    <div class="wrap">
-        <h1 class="page-title">{% block title_content %}{% endblock %}</h1>
+    <div class="site-grid {% block grid_class %}{% endblock %}">
+        <div class="site-grid__main">
+            {% block page_heading %}
+            <div class="wrap">
+                <h1 class="page-title">{% block title_content %}{% endblock %}</h1>
+            </div>
+            {% endblock %}
+            {% block main_content %}{% endblock %}
+        </div>
+        {% include "thefiltershop/partials/site_aside_left.html" %}
+        {% include "thefiltershop/partials/site_aside_right.html" %}
     </div>
-    {% endblock %}
-    {% block main_content %}{% endblock %}
 </main>
 
 <footer class="site-footer">
     <div class="wrap site-footer__inner">
-        <p class="site-footer__about"><span class="logo logo--small"><span class="logo__accent">T</span>he <span class="logo__accent">B</span>uo<span class="logo__accent">y</span></span> Small and honest games first. Open source, run by an artisan.</p>
+        <p class="site-footer__about"><span class="logo logo--small"><span class="logo__red">T</span>he <span class="logo__red">B</span>uo<span class="logo__red">y</span></span> Small and honest games first. Open source, run by an artisan.</p>
         <ul class="site-footer__links">
             <li><a href="{% url 'filtershop_games:explanations' %}">How it works</a></li>
             <li><a href="{% url 'filtershop_games:explanations' %}">List your game</a></li>
@@ -68,7 +88,7 @@
             <li><a href="{% url 'filtershop_games:privacy_policy' %}">Privacy</a></li>
             <li><a href="/api/">API</a></li>
         </ul>
-        <p class="site-footer__credit">Logo font by <a href="https://www.glukfonts.pl/" rel="noopener">Gluk</a>.</p>
+        <p class="site-footer__credit">All fonts by <a href="https://www.glukfonts.pl/" rel="noopener">Gluk</a>.</p>
     </div>
 </footer>
 {% endwith %}

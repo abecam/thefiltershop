@@ -10,8 +10,6 @@ and the category filter variables (categories, selected_category).
             <p>{{ intro }}</p>
         </div>
 
-        <div class="with-aside">
-        <div class="with-aside__main">
         <nav class="tabs" aria-label="Kinds of studios">
             <a href="{% url 'filtershop_games:artisans_games' %}"{% if tab == "artisans" %} aria-current="page"{% endif %}>Artisans</a>
             <a href="{% url 'filtershop_games:indies_games' %}"{% if tab == "indies" %} aria-current="page"{% endif %}>Indies</a>
@@ -56,8 +54,5 @@ and the category filter variables (categories, selected_category).
         </nav>
         {% endwith %}
         {% endif %}
-        </div>
-        {% include "thefiltershop/partials/site_aside.html" %}
-        </div>
     </div>
 </div>

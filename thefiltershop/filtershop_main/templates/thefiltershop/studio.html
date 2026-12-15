@@ -3,6 +3,8 @@
 
 {% block title %}{{ a_studio.name }}{% endblock %}
 
+{% block grid_class %}site-grid--detail{% endblock %}
+
 {% block page %}
 <header class="game-title game-title--company">
     {% if a_studio.vignette %}<img class="game-title__logo" src="{{ a_studio.vignette.url }}" alt="" width="96" height="96">{% endif %}

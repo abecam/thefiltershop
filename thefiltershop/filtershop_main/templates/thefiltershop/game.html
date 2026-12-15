@@ -1,11 +1,12 @@
 {% extends "thefiltershop/base_page.html" %}
 {% comment %}
-A game's page, laid out like a store page: the game first (image, screenshots, description), how to get it and the facts
-on the side, then its filters, the scores per platform and what curators say.
-Its bad practices are always on its image, as filter bars, and listed in full below.
+A game's page, laid out like a store page: its filter bars first, then the game (image and description, screenshots),
+how to get it and the facts on the side, then its filters in full, the scores per platform and what curators say.
 {% endcomment %}
 
 {% block title %}{{ a_game.name }}{% endblock %}
+
+{% block grid_class %}site-grid--detail{% endblock %}
 
 {% block page %}
 <header class="game-title">
@@ -16,27 +17,34 @@ Its bad practices are always on its image, as filter bars, and listed in full be
 
 <div class="game-layout">
     <div class="game-layout__main filters-order{% if request.COOKIES.filter_view_order == "filters_last" %} filters-last{% endif %}">
-        <div class="game-media">
-            {% if title_image %}<img src="{{ title_image.photo.url }}" alt="{{ a_game.name }}, title image" width="920" height="430">{% endif %}
-            {% include "thefiltershop/partials/sale_badges.html" with game=a_game %}
-            {% if negative_filters %}{% include "thefiltershop/partials/filter_bars.html" with filters=negative_filters all=True %}{% endif %}
+        {% if negative_filters %}<div class="game-bars">{% include "thefiltershop/partials/filter_bars.html" with filters=negative_filters all=True %}</div>{% endif %}
+        {% comment %}
+        The site keeps small images on purpose (to keep the server cheap), so they are shown at their own size and
+        never stretched, the description sits next to the title image, and a note says where the full-size ones are.
+        {% endcomment %}
+        <div class="game-hero">
+            <div class="game-media">
+                {% if title_image %}<img src="{{ title_image.photo.url }}" alt="{{ a_game.name }}, title image">{% endif %}
+                {% include "thefiltershop/partials/sale_badges.html" with game=a_game %}
+            </div>
+            <div class="game-hero__text">
+                {% if a_game.headline %}<p class="game-section__lead">{{ a_game.headline }}</p>{% endif %}
+                {% if a_game.description %}<p>{{ a_game.description }}</p>{% endif %}
+                {% if a_game.special_bonuses %}
+                    <p class="bonus"><strong>Bonuses{% if not a_game.are_special_bonuses_global %} when you buy from the developer{% endif %}:</strong> {{ a_game.special_bonuses }}</p>
+                {% endif %}
+            </div>
         </div>
         {% if screenshots %}
+        <div class="game-shots">
             <ul class="shots" aria-label="Screenshots">
                 {% for image in screenshots %}
-                    <li><img src="{{ image.photo.url }}" alt="{{ a_game.name }}, screenshot {{ forloop.counter }}" loading="lazy" width="640" height="360"></li>
+                    <li><img src="{{ image.photo.url }}" alt="{{ a_game.name }}, screenshot {{ forloop.counter }}" loading="lazy"></li>
                 {% endfor %}
             </ul>
+            <p class="shots__note">Small previews. Full-size screenshots and videos are on the store pages, under <a href="#buy-title">Get it</a>.</p>
+        </div>
         {% endif %}
-
-        <section class="game-section" aria-labelledby="about-title">
-            <h2 id="about-title">About the game</h2>
-            {% if a_game.headline %}<p class="game-section__lead">{{ a_game.headline }}</p>{% endif %}
-            {% if a_game.description %}<p>{{ a_game.description }}</p>{% endif %}
-            {% if a_game.special_bonuses %}
-                <p class="bonus"><strong>Bonuses{% if not a_game.are_special_bonuses_global %} when you buy from the developer{% endif %}:</strong> {{ a_game.special_bonuses }}</p>
-            {% endif %}
-        </section>
 
         <section class="game-section" id="filters" aria-labelledby="filters-title">
             <div class="game-section__head"><h2 id="filters-title">Filters</h2>{% if negative_filters or positive_filters %}{% include "thefiltershop/partials/filter_order_toggle.html" %}{% endif %}</div>

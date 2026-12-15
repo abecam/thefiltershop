@@ -1,12 +1,19 @@
 /* The Buoy, catalogue stylesheet.
-   A plain, dense game catalogue: lists of rows, real store images, few boxes.
-   Titles use Glametrix (the old site's face), the logo BroshK. Body text is the system UI face.
-   Red only ever means a bad practice and green a good one; both are drawn as the site's filter bars.
-   The orange "Get it" colour is only for buying. */
+   A dense game catalogue dressed in the original Buoy look: the sea-green page, the red and white
+   outlined logo, the dark gradient strip, the mint menu and buttons, and the coloured side boxes
+   (yellow giveaway, mint, sage, sand). Titles, menu and buttons use Glametrix, the logo BroshK;
+   long text uses the system UI face so it stays easy to read.
+   Red only ever means a bad practice and green a good one; both are drawn as the site's filter bars. */
 
 @font-face {
   font-family: "BroshK";
   src: url("BroshK.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Glametrix";
+  src: url("Glametrix.otf") format("opentype");
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
@@ -17,44 +24,51 @@
 }
 
 :root {
-  --bg: #f4f3ef;
+  /* The original site's colours. */
+  --bg: #d5ffee;
   --surface: #ffffff;
-  --sunk: #ebe9e3;
-  --ink: #17212b;
-  --muted: #56606b;
-  --line: #dedad2;
-  --line-strong: #c4bfb3;
+  --sunk: #e7efeb;
+  --ink: #14261f;
+  --muted: #4a5f57;
+  --line: #c4e3d5;
+  --line-strong: #8fc2ab;
 
-  --navy: #102a3d;
-  --navy-2: #1b3d56;
-  --navy-line: #2c5372;
-  --on-navy: #f1f5f8;
-  --on-navy-muted: #b3c4d2;
-  --logo-accent: #ff7b54;
+  --mint: #aeeed1;
+  --mint-strong: #40e29e;
+  --mint-hover: #2fd08c;
+  --sage: #a0dbc0;
+  --giveaway: #f3e039;
+  --sand: #f7d794;
+  --logo-red: #e3241b;
 
-  --buy: #b5400f;
-  --buy-hover: #983408;
+  /* Deep sea blue, from the old giveaway button: links on hover, focus, the developer's own sale. */
+  --buy: #13678a;
+  --buy-hover: #0e5170;
 
   --bad: #a1261b;
   --good: #1d6a3b;
 
   --radius: 4px;
+  --round: 12px;
 
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-title: "Glametrix", system-ui, sans-serif;
+  /* Glametrix everywhere, as on the original site. Its small letters are short (x-height 0.34 em,
+     where most text faces have about 0.5), so every size below is about a third larger than usual. */
+  --font: "Glametrix", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: var(--font);
 
-  --step--1: 0.8125rem;
-  --step-0: 0.9375rem;
-  --step-1: 1.125rem;
-  --step-2: 1.5rem;
-  --step-3: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem);
-  /* Glametrix runs small (short x-height), so titles set in it get their own, larger sizes. */
-  --title-1: 1.3rem;
-  --title-2: 1.8rem;
+  --step--1: 1.0625rem;
+  --step-0: 1.25rem;
+  --step-1: 1.45rem;
+  --step-2: 1.8rem;
+  --step-3: clamp(2.3rem, 1.8rem + 1.8vw, 3.1rem);
+  --title-1: 1.5rem;
+  --title-2: 2rem;
 
   --gap: clamp(1rem, 0.6rem + 1.4vw, 1.5rem);
   --section: clamp(2rem, 1.4rem + 2vw, 3rem);
   --wrap: 1180px;
+  --wrap-wide: 1880px;
+  --side: 270px;
 }
 
 /* ---------- Base ---------- */
@@ -68,12 +82,13 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 var(--step-0)/1.5 var(--font);
+  font: 400 var(--step-0)/1.4 var(--font);
+  font-synthesis: none;
   font-variant-numeric: tabular-nums;
   text-rendering: optimizeLegibility;
 }
 
-::selection { background: #ffd9c9; color: var(--ink); }
+::selection { background: var(--mint); color: var(--ink); }
 
 h1, h2, h3, h4 { margin: 0; line-height: 1.15; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
@@ -81,7 +96,7 @@ img { max-width: 100%; height: auto; }
 input { caret-color: var(--buy); }
 
 /* Links in the redesigned parts: undo the old global link "buttons" from style.css. */
-.site-header a, .site-footer a, .page-redesign a, .legacy-content .page-title a {
+.site-header a, .site-footer a, .page-redesign a, .site-aside a, .legacy-content .page-title a {
   display: inline;
   padding: 0;
   border-radius: 0;
@@ -91,14 +106,14 @@ input { caret-color: var(--buy); }
 }
 
 /* Low specificity on purpose, so components can restyle their links. */
-.page-redesign :where(a:not(.btn)) {
+.page-redesign :where(a:not(.btn)), .site-aside :where(a:not(.btn)) {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-.page-redesign :where(a:not(.btn)):hover { text-decoration-color: currentColor; color: var(--buy); }
+.page-redesign :where(a:not(.btn)):hover, .site-aside :where(a:not(.btn)):hover { text-decoration-color: currentColor; color: var(--buy); }
 
 :focus-visible { outline: 2px solid var(--buy); outline-offset: 2px; }
 
@@ -137,93 +152,192 @@ input { caret-color: var(--buy); }
   justify-content: center;
   gap: 0.5rem;
   min-height: 40px;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--buy);
-  border-radius: var(--radius);
-  background: var(--buy);
-  color: #fff;
-  font: 700 var(--step-0)/1.1 var(--font);
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--mint-hover);
+  border-radius: 10px;
+  background: var(--mint-strong);
+  color: var(--ink);
+  font: 700 1.2rem/1.1 var(--font-title);
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.12s ease-out, border-color 0.12s ease-out;
 }
-.btn:hover, a.btn:hover { background: var(--buy-hover); border-color: var(--buy-hover); color: #fff; }
+.btn:hover, a.btn:hover { background: var(--mint-hover); border-color: #22b878; color: var(--ink); }
 
 .btn--quiet, a.btn--quiet { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
-.btn--quiet:hover, a.btn--quiet:hover { background: var(--surface); border-color: var(--ink); color: var(--ink); }
+.btn--quiet:hover, a.btn--quiet:hover { background: #effcf6; border-color: var(--ink); color: var(--ink); }
+
+.btn--dark, a.btn--dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn--dark:hover, a.btn--dark:hover { background: #24423a; border-color: #24423a; color: #fff; }
 
 .btn--block, a.btn--block { display: flex; width: 100%; justify-content: space-between; }
-.btn__note { font-weight: 600; font-size: var(--step--1); opacity: 0.9; }
+.btn__note { font: 700 var(--step--1)/1.1 var(--font); opacity: 0.9; }
 
-/* ---------- Header ---------- */
+/* ---------- Header: logo, gradient strip and mint menu, as on the original site ---------- */
 
-.site-header { background: var(--navy); color: var(--on-navy); }
-.site-header__inner {
+.site-header { background: var(--bg); }
+.site-header__top,
+.main-nav ul {
+  width: min(100% - 2 * var(--gap), var(--wrap-wide));
+  margin-inline: auto;
+}
+.site-header__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 2rem;
+  padding-top: 0.9rem;
+}
+.site-header__top .search { align-self: center; }
+
+/* The logo is lettered like the old one: white and red letters with a black outline and a soft shadow. */
+.logo {
+  /* As big as the old logo, and resting on the strip: its foot dips into it. */
+  position: relative;
+  z-index: 1;
+  margin-bottom: -0.16em;
+  font: 400 clamp(3.2rem, 1.9rem + 4.4vw, 6.4rem)/0.85 "BroshK", var(--font);
+  letter-spacing: -0.02em;
+  color: #fff;
+  -webkit-text-stroke: 0.055em #000;
+  paint-order: stroke fill;
+  text-shadow: 0.08em 0.08em 0 rgb(128 128 128 / 38%);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.logo__red { color: var(--logo-red); }
+.logo--small { margin: 0; font-size: 1.6rem; line-height: 1; -webkit-text-stroke-width: 0.05em; text-shadow: none; }
+
+.site-strip {
   display: flex;
   align-items: center;
-  gap: 0.5rem 2rem;
-  min-height: 60px;
+  justify-content: center;
+  height: clamp(46px, 36px + 1.5vw, 64px);
+  margin: 0;
+  /* The strip image is dark in its middle: narrow screens show that part, wide screens all of it. */
+  background: url("images/FilterWhiteGr.png") center / max(100%, 1400px) 100% no-repeat;
+  color: #d6d6f5;
+  font: 700 clamp(1.3rem, 1rem + 1vw, 1.9rem)/1 var(--font-title);
+  text-shadow: 1px 1px 0 #000;
+  text-align: center;
 }
 
-.logo {
-  font: 400 1.75rem/1 "BroshK", var(--font);
-  color: var(--on-navy);
-  text-decoration: none;
-  white-space: nowrap;
+.main-nav { margin-top: 0.6rem; }
+.main-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  padding: 0.35rem;
+  list-style: none;
+  border-radius: var(--round);
+  background: var(--mint);
 }
-.logo__accent { color: var(--logo-accent); }
-.logo--small { font-size: 1.15rem; color: var(--ink); }
-.logo--small .logo__accent { color: var(--buy); }
-
-.main-nav ul { display: flex; gap: 0.25rem 1.5rem; margin: 0; padding: 0; list-style: none; }
 .site-header .main-nav a {
   display: block;
-  padding: 1.15rem 0 1rem;
-  border-bottom: 3px solid transparent;
-  color: var(--on-navy-muted);
-  font-weight: 600;
+  padding: 0.4rem 0.65rem;
+  border-radius: 9px;
+  color: var(--ink);
+  font: 700 1.25rem/1.1 var(--font-title);
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 0.12s ease-out;
 }
-.site-header .main-nav a:hover { color: var(--on-navy); }
-.site-header .main-nav a[aria-current="page"] { color: var(--on-navy); border-bottom-color: var(--logo-accent); }
+.site-header .main-nav a:hover { background: #c9f6e2; }
+.site-header .main-nav a[aria-current="page"] { background: var(--mint-strong); }
+.site-header .main-nav a.main-nav__giveaway { background: var(--giveaway); }
+.site-header .main-nav a.main-nav__giveaway:hover { background: #f5e86f; }
+.site-header .main-nav a.main-nav__giveaway[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--ink); }
 
 .search { position: relative; display: flex; margin-left: auto; }
 .search input {
-  width: 260px;
-  min-height: 36px;
-  padding: 0.4rem 2.4rem 0.4rem 0.75rem;
-  border: 1px solid var(--navy-line);
-  border-radius: var(--radius);
-  background: var(--navy-2);
-  color: var(--on-navy);
+  width: 320px;
+  min-height: 40px;
+  padding: 0.4rem 2.6rem 0.4rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
   font: inherit;
-  caret-color: var(--on-navy);
 }
-.search input::placeholder { color: var(--on-navy-muted); opacity: 1; }
-.search input:focus { outline: 2px solid var(--logo-accent); outline-offset: 0; }
+.search input::placeholder { color: var(--muted); opacity: 1; }
+.search input:focus { outline: 2px solid var(--buy); outline-offset: 0; border-color: var(--buy); }
 .search__go {
   position: absolute;
   top: 0; right: 0; bottom: 0;
-  width: 2.4rem;
+  width: 2.6rem;
   border: 0;
   background: none;
-  color: var(--on-navy-muted);
+  color: var(--muted);
   cursor: pointer;
 }
-.search__go:hover { color: var(--on-navy); }
+.search__go:hover { color: var(--ink); }
 
 @media (max-width: 900px) {
-  .site-header__inner { flex-wrap: wrap; padding-top: 0.75rem; }
-  .search { order: 2; margin-left: auto; }
-  .search input { width: min(46vw, 260px); }
-  .main-nav { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .site-header .main-nav a { padding: 0.6rem 0 0.5rem; }
+  .main-nav ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .search input { width: min(46vw, 320px); }
 }
-@media (max-width: 480px) {
-  .search { order: 3; width: 100%; }
+@media (max-width: 560px) {
+  .search { width: 100%; }
   .search input { width: 100%; }
-  .main-nav { order: 4; }
+}
+
+/* ---------- Page between the two side columns ---------- */
+
+.site-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "main" "left" "right";
+  gap: 1.25rem;
+  align-items: start;
+  width: min(100% - 2 * var(--gap), var(--wrap-wide));
+  margin: 1.25rem auto 0;
+}
+.site-grid__main {
+  grid-area: main;
+  min-width: 0;
+  padding: 0 clamp(1rem, 0.5rem + 1.6vw, 2rem) 2rem;
+  border-radius: var(--round);
+  background: var(--surface);
+}
+.site-grid__main .wrap { width: auto; margin-inline: 0; }
+.site-aside--left { grid-area: left; }
+.site-aside--right { grid-area: right; }
+
+@media (min-width: 600px) {
+  .site-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "main main" "left right"; }
+}
+/* Medium screens: both columns stacked on the right of the page. */
+@media (min-width: 900px) {
+  .site-grid:not(.site-grid--detail) {
+    grid-template-columns: minmax(0, 1fr) var(--side);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "main left" "main right";
+  }
+}
+/* Wide screens: the original layout, one column on each side. Game, studio and publisher pages
+   have their own side column too: from 1360px both site columns stack on the left, from 1750px
+   one goes on each side. Below that they sit under the page, and the yellow Giveaway menu item
+   still shows the daily giveaway on every page. */
+@media (min-width: 1500px) {
+  .site-grid:not(.site-grid--detail) {
+    grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+    grid-template-rows: auto;
+    grid-template-areas: "left main right";
+  }
+}
+@media (min-width: 1360px) {
+  .site-grid--detail {
+    grid-template-columns: var(--side) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "left main" "right main";
+  }
+}
+@media (min-width: 1750px) {
+  .site-grid--detail {
+    grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+    grid-template-rows: auto;
+    grid-template-areas: "left main right";
+  }
 }
 
 /* ---------- Page ---------- */
@@ -276,12 +390,12 @@ input { caret-color: var(--buy); }
   padding: 0.6rem 0;
   border-bottom: 3px solid transparent;
   color: var(--muted);
-  font-weight: 600;
+  font: 700 1.3rem/1.1 var(--font-title);
   text-decoration: none;
   white-space: nowrap;
 }
 .page-redesign .tabs a:hover { color: var(--ink); }
-.page-redesign .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.page-redesign .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--mint-strong); }
 
 .category-filter { margin: 1rem 0 1.25rem; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
@@ -297,7 +411,7 @@ input { caret-color: var(--buy); }
   text-decoration: none;
 }
 .page-redesign a.tag:hover { border-color: var(--ink); color: var(--ink); }
-.page-redesign a.tag[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.page-redesign a.tag[aria-current="page"] { background: var(--mint-strong); border-color: var(--mint-hover); color: var(--ink); }
 
 /* ---------- Filter bars: the site's own red and green bars, with the filter's name on them ---------- */
 
@@ -306,7 +420,7 @@ input { caret-color: var(--buy); }
   padding: 0.4rem 0.65rem 0.42rem;
   background: url("images/FilterRed.png") center / 100% 175% no-repeat;
   color: #fff;
-  font: 700 0.75rem/1.1 var(--font);
+  font: 700 1rem/1.1 var(--font);
   letter-spacing: 0.01em;
   text-shadow: 0 1px 1px rgb(0 0 0 / 45%);
 }
@@ -358,7 +472,7 @@ input { caret-color: var(--buy); }
 .game-row__by { color: var(--muted); font-size: var(--step--1); }
 .game-row__desc { margin-top: 0.25rem; max-width: 62ch; }
 .game-row__tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.35rem 0 0; padding: 0; list-style: none; }
-.page-redesign .game-row__tags a.tag { padding: 0.05rem 0.45rem; font-size: 0.75rem; font-weight: 600; }
+.page-redesign .game-row__tags a.tag { padding: 0.05rem 0.45rem; font-size: 1rem; font-weight: 600; }
 /* Links inside a row sit above the row's own link, so they stay clickable. */
 .game-row__by a, .game-row__tags a, .feature__by a { position: relative; z-index: 1; }
 .made-it { color: var(--good); font-weight: 700; }
@@ -375,7 +489,7 @@ input { caret-color: var(--buy); }
   .game-row__desc { display: none; }
   .game-row__scores { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; }
   .game-row__scores div { padding: 0; border: 0; justify-content: flex-start; white-space: nowrap; }
-  .game-row .filter-bar { padding: 0.25rem 0.45rem; font-size: 0.6875rem; }
+  .game-row .filter-bar { padding: 0.25rem 0.45rem; font-size: 0.9rem; }
 }
 
 /* ---------- The filter line ---------- */
@@ -442,15 +556,6 @@ input { caret-color: var(--buy); }
 .feature__shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; }
 .feature__title { margin-top: 0.1rem; }
 
-.home-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 2.5rem;
-  align-items: start;
-}
-@media (max-width: 900px) { .home-split { grid-template-columns: minmax(0, 1fr); } }
-.home-aside { display: grid; gap: 1rem; }
-
 /* ---------- Sale badges, over a game's image ---------- */
 
 .sale-badges {
@@ -468,38 +573,28 @@ input { caret-color: var(--buy); }
   border-radius: 2px;
   background: var(--good);
   color: #fff;
-  font: 700 0.75rem/1.3 var(--font);
+  font: 700 1rem/1.3 var(--font);
 }
 .sale-badge--special { background: var(--buy); }
 
 /* ---------- Side column (from the original site's left and right columns) ---------- */
 
-.with-aside {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  gap: 2.5rem;
-  align-items: start;
-}
-@media (max-width: 900px) { .with-aside { grid-template-columns: minmax(0, 1fr); } }
-.site-aside { display: grid; gap: 1rem; }
-.with-aside > .site-aside, .with-aside > .page-redesign { margin-top: 1.5rem; }
+.site-aside { display: grid; gap: 1rem; align-content: start; }
 .side-box__buttons { display: grid; gap: 0.5rem; }
-.side-box__buttons .btn { justify-content: flex-start; }
 .side-links { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
 .kofi img { display: block; height: 36px; width: auto; }
-.page-redesign a.help-link {
+.site-aside a.help-link {
   display: flex;
   align-items: center;
   gap: 0.6rem;
   font-weight: 600;
   text-decoration: none;
 }
-.page-redesign a.help-link:hover span { text-decoration: underline; }
+.site-aside a.help-link:hover span { text-decoration: underline; }
 .help-link img { width: 28px; height: 28px; flex: none; }
 .help-link--game { flex-direction: column; align-items: flex-start !important; }
 .help-link--game img { width: 100%; height: auto; border-radius: 2px; }
 .little_anim img { display: block; width: 100%; height: auto; margin-top: 0.25rem; }
-.legacy-layout { align-items: start; }
 
 /* ---------- Side boxes, used on the home and game pages ---------- */
 
@@ -512,6 +607,15 @@ input { caret-color: var(--buy); }
   background: var(--surface);
 }
 .side-box h2 { font: 700 var(--title-1)/1.15 var(--font-title); }
+
+/* The site's side boxes keep the original colours. */
+.site-aside .side-box { border: 0; border-radius: var(--round); }
+.side-box--giveaway { background: var(--giveaway); }
+.side-box--random { background: var(--mint); }
+.side-box--recommend { background: var(--sage); }
+.side-box--help { background: var(--sand); }
+.site-aside .little_anim { padding: 0; background: none; }
+.side-box--random .side-box__buttons .btn { justify-content: center; }
 .side-box__note { color: var(--muted); font-size: var(--step--1); }
 
 /* ---------- Game, studio and publisher pages ---------- */
@@ -532,26 +636,34 @@ input { caret-color: var(--buy); }
 .game-layout__side { display: grid; gap: 1rem; }
 @media (min-width: 901px) { .game-layout__side { position: sticky; top: 1rem; } }
 
-.game-media {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--sunk);
-}
-.game-media img { display: block; width: 100%; height: auto; }
-.game-media .filter-bar { padding: 0.5rem 0.85rem; font-size: var(--step--1); }
+/* Filter bars across the top of the game, as on the original game page. */
+.game-bars .filter-bars { position: static; gap: 2px; }
+.game-bars .filter-bar { padding: 0.5rem 0.85rem; font-size: var(--step-0); }
 
-.shots {
+/* The site stores small images on purpose: they are never stretched past their own size. */
+.game-hero {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 200px;
+  grid-template-columns: minmax(0, auto) minmax(16rem, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  margin-top: 0.75rem;
+}
+@media (max-width: 700px) { .game-hero { grid-template-columns: minmax(0, 1fr); } }
+.game-media { position: relative; justify-self: start; max-width: 100%; }
+.game-media img { display: block; width: auto; max-width: 100%; height: auto; border-radius: var(--radius); }
+.game-hero__text { display: grid; gap: 0.6rem; align-content: start; }
+
+.game-shots { margin-top: 1rem; }
+.shots {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 0.5rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
-  overflow-x: auto;
 }
-.shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; }
+.shots img { display: block; width: auto; max-width: 100%; height: auto; max-height: 150px; border-radius: 2px; }
+.shots__note { margin-top: 0.4rem; color: var(--muted); font-size: var(--step--1); }
 
 .game-section { display: grid; gap: 0.75rem; margin-top: 2rem; }
 .game-section--first { margin-top: 0; }
@@ -623,7 +735,7 @@ input { caret-color: var(--buy); }
 /* Filters first (the default) or at the end of the main column, from the filter_view_order cookie. */
 .filters-order { display: flex; flex-direction: column; }
 .filters-order > * { order: 2; }
-.filters-order > .game-media, .filters-order > .shots, .filters-order > .game-section--first { order: 0; }
+.filters-order > .game-bars, .filters-order > .game-hero, .filters-order > .game-shots, .filters-order > .game-section--first { order: 0; }
 .filters-order > #filters { order: 1; }
 .filters-order.filters-last > #filters { order: 3; }
 
@@ -759,16 +871,17 @@ input { caret-color: var(--buy); }
 
 .site-footer {
   margin-top: var(--section);
-  padding: 1.75rem 0 2rem;
-  border-top: 1px solid var(--line-strong);
+  padding: 1.5rem 0 2rem;
+  background: var(--mint);
   color: var(--muted);
   font-size: var(--step--1);
 }
 .site-footer__inner { display: grid; gap: 0.75rem; }
+.site-footer .wrap { width: min(100% - 2 * var(--gap), var(--wrap-wide)); }
 .site-footer__about { color: var(--ink); }
 .site-footer__about .logo { margin-right: 0.35rem; }
 .site-footer__links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0; padding: 0; list-style: none; }
-.site-footer a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
+.site-footer a { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 0.2em; }
 .site-footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
 
 /* ---------- Cookie bar ---------- */
