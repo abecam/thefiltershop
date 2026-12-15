@@ -12,7 +12,7 @@
     </h1>
     <p>{{ a_studio.description }}</p>
 
-    {% include "thefiltershop/partials/gauge_crapometer.html" with crapometer_value=a_studio.crapometer %}
+    {% include "thefiltershop/partials/gauges.html" with entity=a_studio %}
 
     <div style="row-container">
         {% for game in games %}
