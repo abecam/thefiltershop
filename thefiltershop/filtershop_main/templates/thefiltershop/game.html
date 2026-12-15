@@ -1,118 +1,138 @@
-{% extends "thefiltershop/base_games.html" %}
+{% extends "thefiltershop/base_page.html" %}
+{% comment %}
+A game's page, laid out like a store page: the game first (image, screenshots, description), how to get it and the facts
+on the side, then its filters, the scores per platform and what curators say.
+Its bad practices are always on its image, as filter bars, and listed in full below.
+{% endcomment %}
 
 {% block title %}{{ a_game.name }}{% endblock %}
 
-{% block title_content %}{{a_game.name}}{% endblock %}
+{% block page %}
+<header class="game-title">
+    <h1>{{ a_game.name }}</h1>
+    {% if avg_note > -1 %}<p class="rating-line"><a href="#reviews-title">{% include "thefiltershop/partials/stars.html" with avg_note=avg_note %}</a> <span class="muted">{{ avg_note|floatformat:1 }} out of 5 from curators</span></p>{% endif %}
+    <p class="game-title__by">by {% for studio in a_game.studios.all %}<a href="{% url 'filtershop_games:studio' studio.id %}">{{ studio.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if a_game.team_size_label %} · {{ a_game.team_size_label }}{% endif %}</p>
+</header>
 
-{% block content %}
-
-<div class="bg-fade" style="--bg-image: url({{title_image.photo.url}})";>
-
-    <div class="content-main">
-
-        {% include "thefiltershop/partials/filters_on_top_or_bottom.html" with negative_filters=negative_filters positive_filters=positive_filters is_on_top=True is_filter=is_filter %}
-
-        <h1>
-            <div class="game-title-wrapper">
-                <img src="{{title_image.photo.url}}" alt="{{a_game.name}}" class="game_title_image">
-                {% if a_game.special_sale and a_game.special_sale > 0 %}
-                    <div class="sale-badge sale-badge-special">- {{ a_game.special_sale }}% Off</div>
-                {% endif %}
-                {% if a_game.general_sale and a_game.general_sale > 0 %}
-                    <div class="sale-badge sale-badge-general">- {{ a_game.general_sale }}% Off</div>
-                {% endif %}
-            </div>
-        </h1>
-        <p>{{ a_game.description }}</p>
-
-        {% if a_game.special_bonuses %}
-            <div class="special-bonuses">
-                <h3>Special Bonuses:</h3>
-                {% if a_game.are_special_bonuses_global %}
-                    <p><em>These bonuses apply to all purchases, including external shops.</em></p>
-                {% else %}
-                    <p><em>These bonuses apply only to purchases made through the developer's direct link.</em></p>
-                {% endif %}
-                <p>{{ a_game.special_bonuses }}</p>
-            </div>
+<div class="game-layout">
+    <div class="game-layout__main filters-order{% if request.COOKIES.filter_view_order == "filters_last" %} filters-last{% endif %}">
+        <div class="game-media">
+            {% if title_image %}<img src="{{ title_image.photo.url }}" alt="{{ a_game.name }}, title image" width="920" height="430">{% endif %}
+            {% include "thefiltershop/partials/sale_badges.html" with game=a_game %}
+            {% if negative_filters %}{% include "thefiltershop/partials/filter_bars.html" with filters=negative_filters all=True %}{% endif %}
+        </div>
+        {% if screenshots %}
+            <ul class="shots" aria-label="Screenshots">
+                {% for image in screenshots %}
+                    <li><img src="{{ image.photo.url }}" alt="{{ a_game.name }}, screenshot {{ forloop.counter }}" loading="lazy" width="640" height="360"></li>
+                {% endfor %}
+            </ul>
         {% endif %}
 
-        {% include "thefiltershop/partials/stars.html" with avg_note=avg_note %}
-
-        <div class="gauges-box">
-            {% include "thefiltershop/partials/gauge_hidden_full_cost.html" with hidden_full_cost_value=a_game.hidden_full_cost desc_hidden_full_cost=desc_hidden_full_cost %}
-
-            {% include "thefiltershop/partials/gauge_crapometer.html" with crapometer_value=a_game.crapometer %}
-        </div>
-
-        <div style="row-container">
-            Platforms
-            <span style="row-container">
-                {% for platform in a_game.platforms.all %}
-                    {{ platform.name }}
-                {% endfor %}
-            </span>
-        </div>
-
-        <div style="row-container">
-            {% if a_game.link_sold_from_dev %}
-                <span class="buy_from_dev">
-                    <a href={{a_game.link_sold_from_dev}}>Buy from dev
-                    {% if a_game.special_sale > 0 %}
-                        - {{a_game.special_sale}}% Off
-                    {% endif %}
-                    </a>
-                </span>
+        <section class="game-section" aria-labelledby="about-title">
+            <h2 id="about-title">About the game</h2>
+            {% if a_game.headline %}<p class="game-section__lead">{{ a_game.headline }}</p>{% endif %}
+            {% if a_game.description %}<p>{{ a_game.description }}</p>{% endif %}
+            {% if a_game.special_bonuses %}
+                <p class="bonus"><strong>Bonuses{% if not a_game.are_special_bonuses_global %} when you buy from the developer{% endif %}:</strong> {{ a_game.special_bonuses }}</p>
             {% endif %}
-            {% for link_to_shop in links_to_shops %}
-                <!-- TODO: Replace by shop icon (?) -->
-                 {% if link_to_shop.not_a_true_shop %}
-                    <a href={{link_to_shop.link}} class="shop_link">{{ link_to_shop.shop.name }}
-                    </a>
-                {% else %}
-                    <a href={{link_to_shop.link}} class="shop_link">Buy on {{ link_to_shop.shop.name }}
-                    {% if a_game.general_sale > 0 %}
-                        - {{a_game.general_sale}}% Off
-                    {% endif %}
-                    </a>
-                {% endif %}
-            {% endfor %}
-        </div>
+        </section>
 
-        <div style="row-container">
-            {% for category in a_game.categories.all %}
-                <a class="badge" href="{% url 'filtershop_games:artisans_games' %}?category_id={{ category.id }}">{{ category.name }}</a>
-            {% endfor %}
-        </div>
+        <section class="game-section" id="filters" aria-labelledby="filters-title">
+            <div class="game-section__head"><h2 id="filters-title">Filters</h2>{% if negative_filters or positive_filters %}{% include "thefiltershop/partials/filter_order_toggle.html" %}{% endif %}</div>
+            {% if a_game.in_hall_of_shame %}
+                <p class="shame"><strong>In the Hall of Shame.</strong>{% if a_game.descriptionOfShame %} {{ a_game.descriptionOfShame }}{% endif %}</p>
+            {% endif %}
+            {% if negative_filters or positive_filters %}
+                {% include "thefiltershop/partials/filter_list.html" with negative=negative_filters positive=positive_filters show_fix=True %}
+            {% else %}
+                <p>No filters on this game yet. <a href="{% url 'filtershop_games:game_filters' %}">What are filters?</a></p>
+            {% endif %}
+        </section>
 
-        <div class="grid-container">
-            {% for studio in a_game.studios.all %}
-                <div class="grid-item">Developed by <a href="{% url 'filtershop_games:studio' studio.id %}" class="image_link">{{ studio.name }}</a></div>
-                <!-- TODO: Add link to studio page -->
-            {% endfor %}
-            {% for publisher in a_game.publishers.all %}
-                <div class="grid-item">Published by <a href="{% url 'filtershop_games:publisher' publisher.id %}" class="image_link">{{ publisher.name }}</a></div>
-                <!-- TODO: Add link to publisher page -->
-            {% endfor %}
-        </div>
-        <div class="grid-container">
-            {% for image in screenshots.all %}
-
-                <div class="grid-item">
-                    <img src="{{image.photo.url}}"" alt="{{image.name}}" width="400px" class="game_screenshot"> 
+        {% if ratings_with_filters %}
+        <section class="game-section" aria-labelledby="ratings-title">
+            <h2 id="ratings-title">By platform</h2>
+            <p class="game-section__lead">The same game can be fair on one platform and abusive on another.</p>
+            {% for item in ratings_with_filters %}
+            {% with rating=item.rating %}
+            <article class="platform" aria-labelledby="platform-{{ forloop.counter }}">
+                <h3 id="platform-{{ forloop.counter }}">{{ rating.for_platform.name }}{% if rating.same_platform_alternative_shop %}, sold on {{ rating.same_platform_alternative_shop }}{% endif %}</h3>
+                <div class="platform__body">
+                    <div class="platform__details">
+                        {% if item.negative_filters or item.positive_filters %}
+                            {% include "thefiltershop/partials/filter_list.html" with negative=item.negative_filters positive=item.positive_filters %}
+                        {% endif %}
+                        <dl class="platform__facts">
+                            <div><dt>Model</dt><dd>{{ rating.f2play|yesno:"Free to play,Premium" }}</dd></div>
+                            <div><dt>Paywalls</dt><dd>{{ rating.f2pay|yesno:"Yes,No major paywall" }}</dd></div>
+                            <div><dt>Gameplay</dt><dd>{{ rating.gameplay_rating }}%</dd></div>
+                            <div><dt>Money</dt><dd>{{ rating.money_rating }}%</dd></div>
+                            {% if rating.good_wo_iap > -1 %}<div><dt>Gameplay without in-app purchases</dt><dd>{{ rating.good_wo_iap }}%</dd></div>{% endif %}
+                            {% if rating.good_wo_ads > -1 %}<div><dt>Gameplay without ads</dt><dd>{{ rating.good_wo_ads }}%</dd></div>{% endif %}
+                            {% if rating.ads_supported > -1 %}<div><dt>Ads-supported</dt><dd>{{ rating.ads_supported }}%</dd></div>{% endif %}
+                            {% if rating.use_psycho_tech > -1 %}<div><dt>Uses psychology tricks</dt><dd{% if rating.use_psycho_tech >= 40 %} class="text-bad"{% endif %}>{{ rating.use_psycho_tech }}%</dd></div>{% endif %}
+                        </dl>
+                        {% if rating.fully_rotten %}<p class="shame"><strong>Fully rotten!</strong></p>{% endif %}
+                        {% if rating.would_be_good_if %}<p><strong>Would be good if:</strong> {{ rating.would_be_good_if }}</p>{% endif %}
+                        {% if rating.could_be_good_if %}<p><strong>Could be good if:</strong> {{ rating.could_be_good_if }}</p>{% endif %}
+                    </div>
+                    <div class="platform__gauge">
+                        {% include "thefiltershop/partials/gauge_crapometer.html" with crapometer_value=rating.crapometer %}
+                    </div>
                 </div>
+            </article>
+            {% endwith %}
             {% endfor %}
-        </div>
+        </section>
+        {% endif %}
 
-        {% include "thefiltershop/partials/filters_on_top_or_bottom.html" with negative_filters=negative_filters positive_filters=positive_filters is_on_top=False is_filter=is_filter %}
-
-        {% include "thefiltershop/partials/reviews.html" with reviews=reviews %}
-
-        <!-- Ratings for the game, including filters as well -->
-
-        {% include "thefiltershop/partials/game_rating.html" with ratings_with_filters=ratings_with_filters %}
-
+        <section class="game-section" aria-labelledby="reviews-title">
+            <h2 id="reviews-title">What curators say</h2>
+            <p class="rating-line">{% include "thefiltershop/partials/stars.html" with avg_note=avg_note %}{% if avg_note > -1 %} <span class="muted">average {{ avg_note|floatformat:1 }} out of 5</span>{% endif %}</p>
+            {% for review in reviews %}
+                <article class="review">
+                    <p class="review__head"><strong>Review by {{ review.profile.full_name }}</strong> {% include "thefiltershop/partials/stars.html" with avg_note=review.note %} <span class="review__note">{{ review.note }} / 5</span></p>
+                    {% if review.review_txt %}<p>{{ review.review_txt }}</p>{% endif %}
+                </article>
+            {% empty %}
+                <p class="muted">No curator has reviewed this game yet.</p>
+            {% endfor %}
+        </section>
     </div>
-</div>
 
+    <aside class="game-layout__side">
+        <section class="side-box" aria-labelledby="buy-title">
+            <h2 id="buy-title">Get it</h2>
+            {% if negative_filters %}<p class="verdict verdict--bad"><a href="#filters">{{ negative_filters|length }} bad practice{{ negative_filters|length|pluralize }}</a> to know before you buy.</p>{% endif %}
+            {% if a_game.link_sold_from_dev or links_to_shops %}
+            <ul class="buy-list">
+                {% if a_game.link_sold_from_dev %}
+                    <li><a class="btn btn--block" href="{{ a_game.link_sold_from_dev }}" rel="noopener">From the developer{% if a_game.special_sale > 0 %} <span class="btn__note">{{ a_game.special_sale }}% off</span>{% endif %}</a></li>
+                {% endif %}
+                {% for link_to_shop in links_to_shops %}
+                    <li><a class="btn btn--quiet btn--block" href="{{ link_to_shop.link }}" rel="noopener">{{ link_to_shop.shop.name }}{% if not link_to_shop.not_a_true_shop and a_game.general_sale > 0 %} <span class="btn__note">{{ a_game.general_sale }}% off</span>{% endif %}</a></li>
+                {% endfor %}
+            </ul>
+            {% else %}
+                <p>No shop links yet.</p>
+            {% endif %}
+            {% if a_game.link_sold_from_dev %}<p class="side-box__note">Buying from the developer gives them the whole sale.</p>{% endif %}
+        </section>
+
+        <dl class="facts">
+            <div><dt>Developer</dt><dd>{% for studio in a_game.studios.all %}<a href="{% url 'filtershop_games:studio' studio.id %}">{{ studio.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>
+            {% if a_game.team_size_label %}<div><dt>Team</dt><dd>{{ a_game.team_size_label }}</dd></div>{% endif %}
+            <div><dt>Publisher</dt><dd>{% for publisher in a_game.publishers.all %}<a href="{% url 'filtershop_games:publisher' publisher.id %}">{{ publisher.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}Not known{% endfor %}</dd></div>
+            <div><dt>Platforms</dt><dd>{% for platform in a_game.platforms.all %}{{ platform.name }}{% if not forloop.last %}, {% endif %}{% empty %}Not known{% endfor %}</dd></div>
+            {% if a_game.categories.all %}<div><dt>Categories</dt><dd>{% for category in a_game.categories.all %}<a href="{% url 'filtershop_games:artisans_games' %}?category_id={{ category.id }}">{{ category.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd></div>{% endif %}
+        </dl>
+
+        <section class="side-box" aria-labelledby="scores-title">
+            <h2 id="scores-title">Scores</h2>
+            {% include "thefiltershop/partials/gauges.html" with entity=a_game %}
+            <p class="side-box__note">From 0 to 100, lower is better. The crapometer measures how much the game is built around bad practices; the hidden full cost, how much more you might pay than the price you see.</p>
+        </section>
+    </aside>
+</div>
 {% endblock %}

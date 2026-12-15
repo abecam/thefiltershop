@@ -1,27 +1,27 @@
-{% extends "thefiltershop/base_center_simple.html" %}
+{% extends "thefiltershop/base_page.html" %}
 
 {% block title %}Our curators{% endblock %}
 
-{% block title_content %}Our curators{% endblock %}
+{% block page %}
+<div class="list-head">
+    <h1 class="page-title">Our curators</h1>
+    <p>People who play a lot of small games and tell us which ones deserve to be found.</p>
+</div>
 
-{% block centersimplecolumn %}
-<br/>
+{% if all_curators %}
+<ul class="people section">
     {% for curator in all_curators %}
-    <div class="one_curator">
-        <div class="one_curator_name">
-            {{curator.full_name}}
+    <li class="person">
+        {% if curator.avatar %}<img class="person__avatar" src="{{ curator.avatar.url }}" alt="" width="72" height="72" loading="lazy">{% endif %}
+        <div>
+            <h2 class="person__name">{{ curator.full_name }}</h2>
+            {% if curator.biography %}<p>{{ curator.biography }}</p>{% endif %}
+            {% if curator.curating_fields.count > 0 %}<p class="person__fields">Curating for {{ curator.curating_fields.all|join:", " }}.</p>{% endif %}
         </div>
-        <div class="one_curator_avatar">
-        <img src="{{curator.avatar.url}}" alt="{{curator.full_name}}">
-        </div>
-        <div class="one_curator_biography">
-            {{ curator.biography }}<br>
-        </div>
-        {% if curator.curating_fields.count > 0 %}
-            <div class="one_curator_fields">
-                Curating for {{ curator.curating_fields.all|join:", " }}.
-            </div>
-        {% endif %}
-    </div>
+    </li>
     {% endfor %}
+</ul>
+{% else %}
+    <p class="empty section">No curators yet.</p>
+{% endif %}
 {% endblock %}

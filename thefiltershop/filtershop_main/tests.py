@@ -319,6 +319,63 @@ class GaugeTemplateTests(TestCase):
         self.assertIn('title="Thumb down (negative indicator)"', content)
 
 
+class GaugesBoxTests(TestCase):
+    """Game, studio and publisher pages show the same gauges box (issue #19)."""
+    def setUp(self):
+        from .models import TypeOfEntity, Videogame_common, Studio, Publisher
+
+        company_type = TypeOfEntity.objects.create(name='Company')
+        self.game = Videogame_common.objects.create(name='Gauge Game', for_type=TypeOfEntity.objects.create(name='Game'),
+                                                    game_type='Indie', crapometer=35, hidden_full_cost=55)
+        self.studio = Studio.objects.create(name='Gauge Studio', for_type=company_type, size_of_studio='IN',
+                                            crapometer=20, hidden_full_cost=40)
+        self.publisher = Publisher.objects.create(name='Gauge Publisher', for_type=company_type, size_of_publisher='BI',
+                                                  crapometer=70, hidden_full_cost=80,
+                                                  description_hidden_full_cost='Every level is sold separately')
+
+    def test_hidden_full_cost_text_defaults(self):
+        expected = {
+            0: "None",
+            10: "Slightly more than described",
+            20: "Significantly more than described",
+            40: "Much more than described",
+            60: "A lot more than described, please check before buying!",
+            80: "Extremely high!",
+            100: "Infinite, you cannot finish the game whatever you spend!",
+        }
+        for value, text in expected.items():
+            self.game.hidden_full_cost = value
+            self.assertEqual(self.game.hidden_full_cost_text, text, value)
+
+    def test_hidden_full_cost_text_uses_custom_description(self):
+        self.assertEqual(self.publisher.hidden_full_cost_text, 'Every level is sold separately')
+
+    def assert_gauges_box(self, url, crapometer, hidden_full_cost, hidden_full_cost_text):
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'thefiltershop/partials/gauges.html')
+        content = response.content.decode('utf-8')
+        self.assertEqual(content.count('class="gauges-box"'), 1)
+        self.assertIn('gauge-box--red', content)
+        self.assertIn('gauge-box--teal', content)
+        self.assertIn(f'--gauge-display-value:{crapometer};', content)
+        self.assertIn(f'--gauge-display-value:{hidden_full_cost};', content)
+        self.assertIn(f'Hidden Full Cost: {hidden_full_cost_text}', content)
+        # The size comes from gauge.css, the same for every gauge
+        self.assertNotIn('width:120px', content)
+        self.assertNotIn('width:100px', content)
+
+    def test_game_page(self):
+        self.assert_gauges_box(reverse('filtershop_games:game', args=[self.game.id]), 35, 55, 'Much more than described')
+
+    def test_studio_page(self):
+        self.assert_gauges_box(reverse('filtershop_games:studio', args=[self.studio.id]), 20, 40, 'Much more than described')
+
+    def test_publisher_page(self):
+        self.assert_gauges_box(reverse('filtershop_games:publisher', args=[self.publisher.id]), 70, 80,
+                               'Every level is sold separately')
+
+
 class ViewTests(TestCase):
     def setUp(self):
         from .models import TypeOfEntity, Videogame_common, Studio, Publisher, Image
@@ -627,7 +684,7 @@ class CategoryFilterTests(TestCase):
         return response
 
     def assertSelected(self, response, label):
-        self.assertContains(response, f'class="badge selected" aria-current="page">{label}</a>', count=1, html=False)
+        self.assertContains(response, f'class="tag" aria-current="page">{label}</a>', count=1, html=False)
 
     def test_all_is_selected_without_category(self):
         for page in self.LIST_PAGES:
@@ -670,3 +727,99 @@ class CategoryFilterTests(TestCase):
             self.make_game(f'Extra artisan {number}', 'AR', 'AR', self.puzzle)
         response = self.get('artisans_games', category_id=self.puzzle.id)
         self.assertContains(response, f'?category_id={self.puzzle.id}&page=2')
+
+
+class FilterLineTests(TestCase):
+    """Redesign: games with a negative filter always sit below the filter line, and their filters stay visible."""
+
+    @classmethod
+    def setUpClass(cls):
+        import shutil
+        import tempfile
+        import PIL.Image
+        from django.test import override_settings
+
+        super().setUpClass()
+        cls.media_root = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, cls.media_root, ignore_errors=True)
+        PIL.Image.new('RGB', (10, 10)).save(f'{cls.media_root}/none.jpg')
+        media_override = override_settings(MEDIA_ROOT=cls.media_root)
+        media_override.enable()
+        cls.addClassCleanup(media_override.disable)
+
+    def setUp(self):
+        from .models import Filter, Publisher, Studio, TypeOfEntity, ValueForFilter
+
+        self.game_type = TypeOfEntity.objects.create(name='Video Game')
+        company_type = TypeOfEntity.objects.create(name='Company')
+        self.studios = {size: Studio.objects.create(name=f'Studio {size}', for_type=company_type, size_of_studio=size)
+                        for size in ('AR', 'BI')}
+        self.publisher = Publisher.objects.create(name='Publisher AR', for_type=company_type, size_of_publisher='AR')
+        self.pay_to_win = Filter.objects.create(name='Pay to win', is_positive=False)
+        relaxing = Filter.objects.create(name='Relaxing', is_positive=True)
+        # Least known of all, but filtered: it must still come after the clean games.
+        self.filtered = self.make_game('Filtered Artisan', 'AR', known_popularity=0)
+        ValueForFilter.objects.create(filter=self.pay_to_win, for_entity=self.filtered)
+        ValueForFilter.objects.create(filter=relaxing, for_entity=self.filtered)
+        clean = self.make_game('Clean Artisan', 'AR', known_popularity=50)
+        ValueForFilter.objects.create(filter=relaxing, for_entity=clean)
+        self.make_game('Big Game', 'BI')
+
+    def make_game(self, name, studio_size, **fields):
+        from .models import Videogame_common
+
+        game = Videogame_common.objects.create(name=name, for_type=self.game_type, game_type='Indie', **fields)
+        game.studios.add(self.studios[studio_size])
+        game.publishers.add(self.publisher)
+        return game
+
+    def get(self, page):
+        response = self.client.get(reverse(f'filtershop_games:{page}'))
+        self.assertEqual(response.status_code, 200)
+        return response
+
+    def test_filtered_games_come_after_clean_games(self):
+        response = self.get('artisans_games')
+        names = [game.name for game in response.context['page_obj']]
+        self.assertEqual(names[-1], 'Filtered Artisan')
+        self.assertEqual([game.name for game in response.context['below_the_line_games']], ['Filtered Artisan'])
+        self.assertNotIn('Filtered Artisan', [game.name for game in response.context['clean_games']])
+        self.assertContains(response, 'Below the filter line')
+
+    def test_negative_filters_are_shown_on_the_card(self):
+        response = self.get('artisans_games')
+        self.assertContains(response, '<ul class="filter-bars" aria-label="Bad practices">')
+        self.assertContains(response, '<li class="filter-bar">Pay to win</li>', html=False)
+
+    def test_no_filter_line_when_every_game_is_clean(self):
+        from .models import ValueForFilter
+
+        ValueForFilter.objects.filter(filter=self.pay_to_win).delete()
+        response = self.get('artisans_games')
+        self.assertEqual(response.context['below_the_line_games'], [])
+        self.assertNotContains(response, 'Below the filter line')
+
+    def test_home_lists_only_clean_games(self):
+        response = self.client.get(reverse('filtershop_games:index'))
+        self.assertEqual(response.status_code, 200)
+        fresh = [game.name for game in response.context['fresh_games']]
+        self.assertNotIn('Filtered Artisan', fresh)
+        self.assertNotIn('Big Game', fresh)  # only artisans and indies in the fresh list
+        self.assertNotContains(response, 'Below the filter line')  # the home page shows no filtered games
+
+    def test_team_size_label(self):
+        self.assertEqual(self.filtered.team_size_label, 'Artisan · 5 people or fewer')
+
+
+class SeedDemoCommandTests(TestCase):
+    """seed_demo only fills an empty database: it must never add fictional games next to real ones by accident."""
+
+    def test_refuses_when_games_exist(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        from .models import TypeOfEntity, Videogame_common
+
+        Videogame_common.objects.create(name='Real game', for_type=TypeOfEntity.objects.create(name='Video Game'), game_type='Indie')
+        with self.assertRaises(CommandError):
+            call_command('seed_demo')
+        self.assertEqual(Videogame_common.objects.count(), 1)

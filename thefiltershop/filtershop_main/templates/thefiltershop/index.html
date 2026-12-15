@@ -1,19 +1,42 @@
-{% extends "thefiltershop/base_center_simple.html" %}
+{% extends "thefiltershop/base_page.html" %}
 
-{% block title %}Best games today{% endblock %}
+{% block title %}Small and honest games first{% endblock %}
 
-{% block title_content %}Under the spotlight!{% endblock %}
+{% block page %}
+<h1 class="visually-hidden">The Buoy: small and honest games first</h1>
 
-{% block centersimplecolumn %}
+<section class="section section--first" aria-labelledby="spotlight-title">
+    <div class="section__head">
+        <h2 id="spotlight-title">This week's spotlight</h2>
+    </div>
+    <div class="feature-grid">
+        {% include "thefiltershop/partials/spotlight.html" with game=artisan_of_the_week image=artisan_of_the_week_title_image screenshots=artisan_of_the_week_title_screenshots label="Artisan of the week" default_headline="Developed with love by an artisan" %}
+        {% include "thefiltershop/partials/spotlight.html" with game=indie_of_the_week image=indie_of_the_week_title_image screenshots=indie_of_the_week_title_screenshots label="Indie of the week" default_headline="Developed with love by an indie studio" %}
+    </div>
+</section>
 
-<h2>Artisan's game of the time!</h2>
-<div class="artisan_game">
-    {% include "thefiltershop/partials/inline_game.html" with game=artisan_of_the_week title_image=artisan_of_the_week_title_image  screenshots=artisan_of_the_week_title_screenshots defaul_headline="Developed with love by an Artisan"%}
+<div class="home-split section">
+    <section aria-labelledby="fresh-title">
+        <div class="section__head">
+            <h2 id="fresh-title">Least known, from small studios</h2>
+            <p class="section__links"><a href="{% url 'filtershop_games:artisans_games' %}">All artisans' games</a> <a href="{% url 'filtershop_games:indies_games' %}">All indies' games</a></p>
+        </div>
+        {% if fresh_games %}
+            <ul class="game-list">
+                {% for game in fresh_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty">No games from small studios yet. Know one? <a href="{% url 'filtershop_games:explanations' %}">Here is how to list it</a>.</p>
+        {% endif %}
+    </section>
+
+    <div class="home-aside">
+        <div class="side-box">
+            <h2>How it works</h2>
+            <p>The least known games float to the top. Popularity weighs a game down, and bad practices like pay to win, loot boxes or fake ads sink it below the filter line.</p>
+            <p><a href="{% url 'filtershop_games:explanations' %}">Read how we filter</a> · <a href="{% url 'filtershop_games:explanations' %}">List your game</a></p>
+        </div>
+        {% include "thefiltershop/partials/site_aside.html" %}
+    </div>
 </div>
-
-<h2>Indie game of the time!</h2>
-<div class="indie_game">
-    {% include "thefiltershop/partials/inline_game.html" with game=indie_of_the_week title_image=indie_of_the_week_title_image  screenshots=indie_of_the_week_title_screenshots defaul_headline="Developed with love by an Indie" %}
-</div>
-
 {% endblock %}

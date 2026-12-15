@@ -1,0 +1,28 @@
+{% comment %}
+A spotlight game on the home page: image (with sale badges and filter bars), who made and published it, headline,
+description, good points and screenshots.
+Needs: game (or None), label (e.g. "Artisan of the week"), image (title image or None), screenshots, default_headline.
+{% endcomment %}
+{% if game %}
+{% with neg=game.negative_filter_list pos=game.positive_filter_list %}
+<article class="feature">
+    <div class="feature__media">
+        {% if image %}<img src="{{ image.photo.url }}" alt="" width="920" height="430">{% endif %}
+        {% include "thefiltershop/partials/sale_badges.html" with game=game %}
+        {% if neg %}{% include "thefiltershop/partials/filter_bars.html" with filters=neg %}{% endif %}
+    </div>
+    <h3 class="feature__title"><a class="feature__link" href="{% url 'filtershop_games:game' game.id %}">{{ game.name }}</a></h3>
+    <p class="feature__by">{{ label }} · by {% for studio in game.studios.all %}<a href="{% url 'filtershop_games:studio' studio.id %}">{{ studio.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% for publisher in game.publishers.all %}{% if forloop.first %}, published by {% endif %}<a href="{% url 'filtershop_games:publisher' publisher.id %}">{{ publisher.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <p class="feature__headline">{% if game.headline %}{{ game.headline }}{% else %}{{ default_headline }}{% endif %}</p>
+    {% if game.description %}<p class="feature__desc">{{ game.description|truncatewords:40 }}</p>{% endif %}
+    {% if pos %}<p class="game-row__good"><span class="visually-hidden">Good points: </span>{% for filter in pos %}{{ filter.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    {% if screenshots %}
+        <ul class="feature__shots" aria-label="Screenshots of {{ game.name }}">
+            {% for shot in screenshots|slice:":4" %}<li><img src="{{ shot.photo.url }}" alt="" loading="lazy" width="320" height="180"></li>{% endfor %}
+        </ul>
+    {% endif %}
+</article>
+{% endwith %}
+{% else %}
+<p class="empty">No {{ label|lower }} this week yet: every game in this group has a bad practice, or none has been added. <a href="{% url 'filtershop_games:artisans_games' %}">Browse all games</a>.</p>
+{% endif %}

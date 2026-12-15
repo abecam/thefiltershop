@@ -152,14 +152,6 @@
     content: counter(gauge-value);
 }
 
-.gauge_label {
-    position: relative;
-    top: 0%;
-    left: 0%;
-    text-align: center;
-    margin: auto;
-}
-
 .guide-x, .guide-y {
     background-color: orange;
     visibility: visible;
@@ -180,8 +172,9 @@
 /* New layout for combined gauges */
 .gauges-box {
     display: flex;
+    flex-wrap: wrap; /* boxes go below each other on narrow screens */
     gap: 20px;
-    align-items: center;
+    align-items: stretch; /* same height for all boxes in the row */
     margin: 12px 0;
 }
 
@@ -228,7 +221,9 @@
 
 /* Keep label centered and separate from the gauge row */
 .gauge_label {
-    margin-top: 4px;
+    position: relative;
+    margin: 4px auto 0;
+    max-width: 14rem; /* long descriptions wrap instead of widening the box */
     text-align: center;
     font-size: 0.95rem;
     color: #333;
@@ -241,7 +236,19 @@
 }
 
 /* Per-gauge transparent boxes to blend with content */
+/* Same gauge size everywhere (was set inline per gauge, 100px and 120px) */
+.gauge-box .gauge {
+    width: 120px;
+    height: 120px;
+}
+
 .gauge-box {
+    box-sizing: border-box;
+    width: fit-content; /* only as wide as the gauge, not the whole column */
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 10px 14px;
     border-radius: 8px;
     background: rgba(182, 205, 247, 0.55);

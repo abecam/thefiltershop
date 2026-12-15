@@ -1,0 +1,49 @@
+{% load static %}
+{% comment %}
+The side column from the original site, shown next to the game lists, on the home page and on the text pages:
+random games, recommendations, the daily giveaway, ways to help and the little animation.
+{% endcomment %}
+<aside class="site-aside" aria-label="More from The Buoy">
+    <section class="side-box" aria-labelledby="aside-random">
+        <h2 id="aside-random">Random games, never filtered</h2>
+        <div class="side-box__buttons">
+            <a class="btn btn--quiet" href="{% url 'filtershop_games:a_random_artisan_game' %}">Pick an artisan game</a>
+            <a class="btn btn--quiet" href="{% url 'filtershop_games:a_random_indie_game' %}">Pick an indie game</a>
+        </div>
+    </section>
+
+    <section class="side-box" aria-labelledby="aside-giveaway">
+        <h2 id="aside-giveaway">Daily giveaway</h2>
+        {% if giveaway_already_participated_today %}
+            <p>Thanks for participating! Come back tomorrow for another chance.</p>
+        {% else %}
+            <p>A Steam key from a small studio, every day.</p>
+            <a class="btn btn--block" href="{% url 'filtershop_games:giveaway' %}">Register for the giveaway</a>
+        {% endif %}
+    </section>
+
+    <section class="side-box" aria-labelledby="aside-recommendations">
+        <h2 id="aside-recommendations">Recommendations from</h2>
+        <ul class="side-links">
+            <li><a href="{% url 'filtershop_games:a_recommender' %}?level_of_contribution=CUR">Our curators</a></li>
+            <li><a href="{% url 'filtershop_games:a_recommender_sponsor' %}">Our sponsors</a></li>
+            <li><a href="{% url 'filtershop_games:a_recommender' %}?level_of_contribution=SSU">Our super-supporters</a></li>
+            <li><a href="{% url 'filtershop_games:a_recommender' %}?level_of_contribution=SU">Our supporters</a></li>
+        </ul>
+    </section>
+
+    <section class="side-box" aria-labelledby="aside-help">
+        <h2 id="aside-help">Ways to help us</h2>
+        <a class="kofi" href="https://ko-fi.com/Q5Q652EWX" rel="noopener"><img src="https://storage.ko-fi.com/cdn/kofi5.png?v=6" alt="Buy us a coffee at ko-fi.com" width="143" height="36" loading="lazy"></a>
+        <a class="help-link" href="https://github.com/abecam/thefiltershop" rel="noopener">
+            <img src="{% static 'thefiltershop/github-mark.svg' %}" alt="" width="28" height="28">
+            <span>Be part of the project on GitHub</span>
+        </a>
+        <a class="help-link help-link--game" href="https://store.steampowered.com/app/1378660/NYAF/" rel="noopener">
+            <img src="{% static 'thefiltershop/images/NYAF_capsule.jpg' %}" alt="" loading="lazy">
+            <span>Check our game NYAF: wishlist or buy it on Steam</span>
+        </a>
+    </section>
+
+    {% include "thefiltershop/partials/_little_anim.html" %}
+</aside>

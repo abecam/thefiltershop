@@ -1,71 +1,87 @@
-{% load static cookie_consent_tags %}
-<!DOCTYPE html>
-<link rel="stylesheet" href="{% static 'thefiltershop/style.css' %}">
-<link rel="stylesheet" href="{% static 'thefiltershop/gauge.css' %}">
-<html lang="en-US">
+{% load static cookie_consent_tags %}<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>{% block title %}{% endblock %}</title>
-    <script src={% static 'thefiltershop/utilities.js' %}></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} · The Buoy</title>
+    <meta name="description" content="The Buoy: small and honest games first, games with bad practices below the filter line.">
+    <meta name="theme-color" content="#102a3d">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'thefiltershop/apple-touch-icon.png' %}">
+    <link rel="icon" type="image/png" sizes="96x96" href="{% static 'thefiltershop/favicon-96x96.png' %}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'thefiltershop/favicon.svg' %}">
+    <link rel="manifest" href="{% static 'thefiltershop/site.webmanifest' %}">
+    <link rel="preload" href="{% static 'thefiltershop/BroshK.ttf' %}" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="{% static 'thefiltershop/GlametrixBold.otf' %}" as="font" type="font/otf" crossorigin>
+    {% block legacy_css %}<link rel="stylesheet" href="{% static 'thefiltershop/style.css' %}">{% endblock %}
+    <link rel="stylesheet" href="{% static 'thefiltershop/gauge.css' %}">
+    <link rel="stylesheet" href="{% static 'thefiltershop/buoy.css' %}">
+    <script src="{% static 'thefiltershop/utilities.js' %}"></script>
 </head>
 <body>
-    <div class="header">
-        <!--
-        <link rel="icon" type="image/png" href="/favicon-96x96.png?v=20260622" sizes="96x96" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20260622" />
-        <link rel="shortcut icon" href="/favicon.ico?v=20260622" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20260622" />
-        <link rel="manifest" href="/site.webmanifest?v=20260622" />
-        -->
-        <link rel="apple-touch-icon" sizes="180x180" href="{% static 'thefiltershop/apple-touch-icon.png' %}">
-        <link rel="icon" type="image/png" sizes="96x96" href="{% static 'thefiltershop/favicon-96x96.png' %}">
-        <link rel="icon" type="image/svg+xml" href="{% static 'thefiltershop/favicon.svg' %}">
-        <link rel="manifest" href="{% static 'site.webmanifest' %}">
-        <div class="header-bar">
-            <div>
-                <h1>
-                    <a href="{% url 'filtershop_games:index' %}" class="header-logo-link">
-                        <span class="paint-order">
-                            <span style="color: red">T</span>
-                            <span style="color: white">h</span>
-                            <span style="color: white">e&nbsp</span>
-                            <span style="color: red">B</span>
-                            <span style="color: white">u</span>
-                            <span style="color: white">o</span>
-                            <span style="color: red">y</span>
-                        </span>
-                    </a>
-                </h1>
-            </div>
-            <div class="header-title">
-                <h1>{% block title_content %}{% endblock %}</h1>
-            </div>
-        </div>
-        <div class="header-image-block">
-            <img src="{% static 'thefiltershop/images/FilterWhiteGr.png' %}" alt="FilterHeader" class="header-image">
-        </div>
-        <div class="Top-Menu">
-            <a href="/">Under the spotlight!</a>  <a href="{% url 'filtershop_games:artisans_games' %}">Artisan's games</a>  <a href="{% url 'filtershop_games:indies_games' %}">Indie's games</a>  
-            <a href="{% url 'filtershop_games:game_filters' %}">Filters</a>  <a href="{% url 'filtershop_games:they_made_it' %}">They made it!</a>
-            <a href="{% url 'filtershop_games:best_of_the_rest' %}">Best of the rest...</a><a href="{% url 'filtershop_games:hall_of_shame' %}">Hall of shame!</a><a href="{% url 'filtershop_games:curators' %}">Our curators</a><a href="{% url 'filtershop_games:cvga' %}">What is CVGA?</a><a href="{% url 'filtershop_games:who_are_we' %}">Who are we</a><a href="{% url 'filtershop_games:explanations' %}">Explanations</a><a href="{% url 'filtershop_games:privacy_policy' %}">Privacy Policy</a><!--<a href="{% url 'filtershop_games:our_sponsors' %}">Sponsors</a>-->
-            {% if giveaway_already_participated_today %}
-                <span class="giveaway-menu-item giveaway-menu-item--mobile">Thanks for participating!</span>
-            {% else %}
-                <a href="{% url 'filtershop_games:giveaway' %}" class="giveaway-menu-item giveaway-menu-item--mobile">Register for giveaway</a>
-            {% endif %}
-        </div>
+{% include "thefiltershop/partials/icons.html" %}
+<a class="skip-link" href="#main">Skip to content</a>
+
+{% with page=" "|add:request.resolver_match.url_name|add:" " %}{# padded with spaces so "game" does not match "game_filters" #}
+<header class="site-header">
+    <div class="wrap site-header__inner">
+        <a class="logo" href="{% url 'filtershop_games:index' %}" aria-label="The Buoy, home">
+            <span class="logo__accent">T</span>he <span class="logo__accent">B</span>uo<span class="logo__accent">y</span>
+        </a>
+        <nav class="main-nav" aria-label="Main">
+            <ul>
+                <li><a href="{% url 'filtershop_games:artisans_games' %}"{% if page in " artisans_games indies_games they_made_it best_of_the_rest game studio publisher a_random_artisan_game a_random_indie_game videogames_search " %} aria-current="page"{% endif %}>Games</a></li>
+                <li><a href="{% url 'filtershop_games:game_filters' %}"{% if page in " game_filters all_filters one_filter " %} aria-current="page"{% endif %}>Filters</a></li>
+                <li><a href="{% url 'filtershop_games:curators' %}"{% if page in " curators a_recommender a_recommender_sponsor our_sponsors " %} aria-current="page"{% endif %}>Curators</a></li>
+                <li><a href="{% url 'filtershop_games:hall_of_shame' %}"{% if page == " hall_of_shame " %} aria-current="page"{% endif %}>Hall of Shame</a></li>
+                <li><a href="{% url 'filtershop_games:giveaway' %}"{% if page == " giveaway " %} aria-current="page"{% endif %}>Giveaway</a></li>
+            </ul>
+        </nav>
+        <form class="search" action="{% url 'filtershop_games:videogames_search' %}" method="get" role="search">
+            <label class="visually-hidden" for="keywords">Search games, studios and filters</label>
+            <input id="keywords" name="keywords" type="search" value="{{ request.GET.keywords }}" minlength="3" required placeholder="Search games, studios, filters">
+            <button type="submit" class="search__go"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span class="visually-hidden">Search</span></button>
+        </form>
     </div>
-    <div class="row">
-        {% block main_content %}{% endblock %}
+</header>
+
+<main id="main" class="page" tabindex="-1">
+    {% block page_heading %}
+    <div class="wrap">
+        <h1 class="page-title">{% block title_content %}{% endblock %}</h1>
     </div>
-    {% url "cookie_consent_cookie_group_list" as url_cookies %}
+    {% endblock %}
+    {% block main_content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="wrap site-footer__inner">
+        <p class="site-footer__about"><span class="logo logo--small"><span class="logo__accent">T</span>he <span class="logo__accent">B</span>uo<span class="logo__accent">y</span></span> Small and honest games first. Open source, run by an artisan.</p>
+        <ul class="site-footer__links">
+            <li><a href="{% url 'filtershop_games:explanations' %}">How it works</a></li>
+            <li><a href="{% url 'filtershop_games:explanations' %}">List your game</a></li>
+            <li><a href="{% url 'filtershop_games:who_are_we' %}">Who we are</a></li>
+            <li><a href="{% url 'filtershop_games:cvga' %}">CVGA</a></li>
+            <li><a href="https://ko-fi.com/Q5Q652EWX" rel="noopener">Support us on Ko-fi</a></li>
+            <li><a href="https://github.com/abecam/thefiltershop" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.reddit.com/r/TheBuoy/" rel="noopener">Reddit</a></li>
+            <li><a href="https://store.steampowered.com/app/1378660/NYAF/" rel="noopener">Our game, NYAF</a></li>
+            <li><a href="{% url 'filtershop_games:privacy_policy' %}">Privacy</a></li>
+            <li><a href="/api/">API</a></li>
+        </ul>
+        <p class="site-footer__credit">Logo font by <a href="https://www.glukfonts.pl/" rel="noopener">Gluk</a>.</p>
+    </div>
+</footer>
+{% endwith %}
+
+{% url "cookie_consent_cookie_group_list" as url_cookies %}
 <template id="cookie-consent__cookie-bar">
-    <div class="cookie-bar" style="position: fixed; bottom: 0; left: 0; right: 0; background: #333; color: #fff; padding: 10px; text-align: center; z-index: 1000;">
-        This site uses cookies for better performance and user experience.
-        Do you agree to use these cookies?
-        <button type="button" class="cookie-consent__accept" style="margin: 0 10px; padding: 5px 10px;">Accept</button>
-        <button type="button" class="cookie-consent__decline" style="margin: 0 10px; padding: 5px 10px;">Decline</button>
-        <a href="{% url 'filtershop_games:privacy_policy' %}" style="color: #535353; background-color: aquamarine; padding: 5px 10px; margin-left: 10px;">Privacy Policy</a>
+    <div class="cookie-bar" role="region" aria-label="Cookies">
+        <p>This site uses cookies for better performance and user experience. Do you agree to use these cookies?</p>
+        <div class="cookie-bar__actions">
+            <button type="button" class="btn cookie-consent__accept">Accept</button>
+            <button type="button" class="btn btn--quiet cookie-consent__decline">Decline</button>
+            <a href="{% url 'filtershop_games:privacy_policy' %}">Privacy policy</a>
+        </div>
     </div>
 </template>
 
@@ -83,7 +99,5 @@
       declineSelector: '.cookie-consent__decline',
     });
 </script>
-<div class="footer">
-    <p>All fonts by <a href="https://www.glukfonts.pl/">Gluk</a></p>
 </body>
 </html>
