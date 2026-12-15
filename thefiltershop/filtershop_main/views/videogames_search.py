@@ -18,35 +18,16 @@ from ..models import Videogame_common, Studio, Publisher, Filter
 """
     
 def get_search_results(request):
-    
-    # Get the keywords from the string
     # TODO: support AND/OR and others
-    keywords_txt = request.GET.get('keywords')
-    
-    # Split using space or comma
-    keywords_not_curated = re.split(r';|,|\s', keywords_txt)
-    # Remove if too short
-    
-    keywords = []
-    
-    for one_keyword in keywords_not_curated:
-        one_keyword = one_keyword.strip()
-        if len(one_keyword) >= 3 :
-            keywords.append(one_keyword)
-            print(f"One keyword {one_keyword}") 
-        else :
-            was_one_short_keyword = True
-        
-    if len(keywords) == 0 :
-        if was_one_short_keyword :
-            error = "Keyword must have at least 3 characters"
-        else :
-            error = "No keyword given"
-        context = {"keywords" : request.GET.get('keywords'), "error": error}
-    
-        return render(request, "thefiltershop/search_page.html", context)
-    
-    
+    keywords_txt = request.GET.get('keywords', '')
+    terms = re.findall(r'[^;,\s]+', keywords_txt)
+    keywords = [term for term in terms if len(term) >= 3]
+
+    if not keywords:
+        error = "Keyword must have at least 3 characters" if terms else "No keyword given"
+        context = {"keywords": keywords_txt, "error": error}
+        return render(request, "thefiltershop/vg_search_results.html", context)
+
     # do start_with filter for our different elements, fill a dictionnary with the results
     found_artisan_games = get_all_games_for_keywords(keywords, Studio.SizeInPersons.ARTISAN)
     

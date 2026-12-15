@@ -373,6 +373,27 @@ class ViewTests(TestCase):
         self.assertIn('artisan_of_the_week', response.context)
         self.assertIn('indie_of_the_week', response.context)
 
+    def test_search_without_keywords(self):
+        url = reverse('filtershop_games:videogames_search')
+        for params in ({}, {'keywords': ''}, {'keywords': ' , ; '}):
+            with self.subTest(params=params):
+                response = self.client.get(url, params)
+                self.assertContains(response, 'No keyword given')
+                self.assertNotContains(response, "<h2>Artisans' Games</h2>")
+
+    def test_search_with_only_short_keywords(self):
+        url = reverse('filtershop_games:videogames_search')
+        for query in ('ab', 'a,bc;d'):
+            with self.subTest(query=query):
+                response = self.client.get(url, {'keywords': query})
+                self.assertContains(response, 'Keyword must have at least 3 characters')
+
+    def test_search_ignores_short_keywords_when_a_valid_one_is_present(self):
+        url = reverse('filtershop_games:videogames_search')
+        response = self.client.get(url, {'keywords': 'ar ind'})
+        self.assertContains(response, self.indie_game.name)
+        self.assertNotContains(response, self.artisan_game.name)
+
     def test_game_view(self):
         from django.urls import reverse
         
