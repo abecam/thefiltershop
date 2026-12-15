@@ -13,7 +13,7 @@
 </header>
 
 <div class="game-layout">
-    <div class="game-layout__main">
+    <div class="game-layout__main filters-order{% if request.COOKIES.filter_view_order == "filters_last" %} filters-last{% endif %}">
         {% if a_studio.description %}
         <section class="game-section game-section--first" aria-label="About">
             <p>{{ a_studio.description }}</p>
@@ -32,7 +32,7 @@
         </section>
 
         <section class="game-section" id="filters" aria-labelledby="filters-title">
-            <h2 id="filters-title">Filters</h2>
+            <div class="game-section__head"><h2 id="filters-title">Filters</h2>{% if negative_filters or positive_filters %}{% include "thefiltershop/partials/filter_order_toggle.html" %}{% endif %}</div>
             {% if a_studio.in_hall_of_shame %}
                 <p class="shame"><strong>In the Hall of Shame.</strong>{% if a_studio.descriptionOfShame %} {{ a_studio.descriptionOfShame }}{% endif %}</p>
             {% endif %}

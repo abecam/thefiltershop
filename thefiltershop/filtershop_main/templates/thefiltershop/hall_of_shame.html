@@ -18,7 +18,7 @@
     <ul class="shame-list">
         {% for game in games %}
         <li class="shame-item">
-            <a class="shame-item__media" href="{% url 'filtershop_games:game' game.id %}"><img src="{{ game.vignette.url }}" alt="" loading="lazy"></a>
+            <a class="shame-item__media" href="{% url 'filtershop_games:game' game.id %}"><img src="{{ game.vignette.url }}" alt="" loading="lazy">{% include "thefiltershop/partials/sale_badges.html" with game=game %}</a>
             <div>
                 <h3><a href="{% url 'filtershop_games:game' game.id %}">{{ game.name }}</a></h3>
                 <p>{{ game.descriptionOfShame }}</p>

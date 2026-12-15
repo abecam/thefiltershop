@@ -10,13 +10,15 @@ Its bad practices are always on its image, as filter bars, and listed in full be
 {% block page %}
 <header class="game-title">
     <h1>{{ a_game.name }}</h1>
+    {% if avg_note > -1 %}<p class="rating-line"><a href="#reviews-title">{% include "thefiltershop/partials/stars.html" with avg_note=avg_note %}</a> <span class="muted">{{ avg_note|floatformat:1 }} out of 5 from curators</span></p>{% endif %}
     <p class="game-title__by">by {% for studio in a_game.studios.all %}<a href="{% url 'filtershop_games:studio' studio.id %}">{{ studio.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if a_game.team_size_label %} · {{ a_game.team_size_label }}{% endif %}</p>
 </header>
 
 <div class="game-layout">
-    <div class="game-layout__main">
+    <div class="game-layout__main filters-order{% if request.COOKIES.filter_view_order == "filters_last" %} filters-last{% endif %}">
         <div class="game-media">
             {% if title_image %}<img src="{{ title_image.photo.url }}" alt="{{ a_game.name }}, title image" width="920" height="430">{% endif %}
+            {% include "thefiltershop/partials/sale_badges.html" with game=a_game %}
             {% if negative_filters %}{% include "thefiltershop/partials/filter_bars.html" with filters=negative_filters all=True %}{% endif %}
         </div>
         {% if screenshots %}
@@ -37,7 +39,7 @@ Its bad practices are always on its image, as filter bars, and listed in full be
         </section>
 
         <section class="game-section" id="filters" aria-labelledby="filters-title">
-            <h2 id="filters-title">Filters</h2>
+            <div class="game-section__head"><h2 id="filters-title">Filters</h2>{% if negative_filters or positive_filters %}{% include "thefiltershop/partials/filter_order_toggle.html" %}{% endif %}</div>
             {% if a_game.in_hall_of_shame %}
                 <p class="shame"><strong>In the Hall of Shame.</strong>{% if a_game.descriptionOfShame %} {{ a_game.descriptionOfShame }}{% endif %}</p>
             {% endif %}
@@ -52,38 +54,45 @@ Its bad practices are always on its image, as filter bars, and listed in full be
         <section class="game-section" aria-labelledby="ratings-title">
             <h2 id="ratings-title">By platform</h2>
             <p class="game-section__lead">The same game can be fair on one platform and abusive on another.</p>
-            <div class="table-scroll">
-            <table class="data-table">
-                <thead>
-                    <tr><th scope="col">Platform</th><th scope="col">Model</th><th scope="col" class="num">Gameplay</th><th scope="col" class="num">Crapometer</th><th scope="col">Filters</th></tr>
-                </thead>
-                <tbody>
-                {% for item in ratings_with_filters %}
-                    {% with rating=item.rating %}
-                    <tr>
-                        <th scope="row">{{ rating.for_platform.name }}{% if rating.same_platform_alternative_shop %}<span class="data-table__sub">sold on {{ rating.same_platform_alternative_shop }}</span>{% endif %}</th>
-                        <td>{{ rating.f2play|yesno:"Free to play,Premium" }}{% if rating.f2pay %}, with paywalls{% endif %}</td>
-                        <td class="num">{{ rating.gameplay_rating }}%</td>
-                        <td class="num{% if rating.crapometer >= 40 %} is-high{% endif %}">{{ rating.crapometer }}</td>
-                        <td>
-                            {% for filter in item.negative_filters %}<span class="text-bad">{{ filter.name }}</span>{% if not forloop.last or item.positive_filters %}, {% endif %}{% endfor %}{% for filter in item.positive_filters %}<span class="text-good">{{ filter.name }}</span>{% if not forloop.last %}, {% endif %}{% empty %}{% if not item.negative_filters %}None{% endif %}{% endfor %}
-                            {% if rating.would_be_good_if %}<span class="data-table__sub">{{ rating.would_be_good_if }}</span>{% endif %}
-                            {% if rating.could_be_good_if %}<span class="data-table__sub">{{ rating.could_be_good_if }}</span>{% endif %}
-                        </td>
-                    </tr>
-                    {% endwith %}
-                {% endfor %}
-                </tbody>
-            </table>
-            </div>
+            {% for item in ratings_with_filters %}
+            {% with rating=item.rating %}
+            <article class="platform" aria-labelledby="platform-{{ forloop.counter }}">
+                <h3 id="platform-{{ forloop.counter }}">{{ rating.for_platform.name }}{% if rating.same_platform_alternative_shop %}, sold on {{ rating.same_platform_alternative_shop }}{% endif %}</h3>
+                <div class="platform__body">
+                    <div class="platform__details">
+                        {% if item.negative_filters or item.positive_filters %}
+                            {% include "thefiltershop/partials/filter_list.html" with negative=item.negative_filters positive=item.positive_filters %}
+                        {% endif %}
+                        <dl class="platform__facts">
+                            <div><dt>Model</dt><dd>{{ rating.f2play|yesno:"Free to play,Premium" }}</dd></div>
+                            <div><dt>Paywalls</dt><dd>{{ rating.f2pay|yesno:"Yes,No major paywall" }}</dd></div>
+                            <div><dt>Gameplay</dt><dd>{{ rating.gameplay_rating }}%</dd></div>
+                            <div><dt>Money</dt><dd>{{ rating.money_rating }}%</dd></div>
+                            {% if rating.good_wo_iap > -1 %}<div><dt>Gameplay without in-app purchases</dt><dd>{{ rating.good_wo_iap }}%</dd></div>{% endif %}
+                            {% if rating.good_wo_ads > -1 %}<div><dt>Gameplay without ads</dt><dd>{{ rating.good_wo_ads }}%</dd></div>{% endif %}
+                            {% if rating.ads_supported > -1 %}<div><dt>Ads-supported</dt><dd>{{ rating.ads_supported }}%</dd></div>{% endif %}
+                            {% if rating.use_psycho_tech > -1 %}<div><dt>Uses psychology tricks</dt><dd{% if rating.use_psycho_tech >= 40 %} class="text-bad"{% endif %}>{{ rating.use_psycho_tech }}%</dd></div>{% endif %}
+                        </dl>
+                        {% if rating.fully_rotten %}<p class="shame"><strong>Fully rotten!</strong></p>{% endif %}
+                        {% if rating.would_be_good_if %}<p><strong>Would be good if:</strong> {{ rating.would_be_good_if }}</p>{% endif %}
+                        {% if rating.could_be_good_if %}<p><strong>Could be good if:</strong> {{ rating.could_be_good_if }}</p>{% endif %}
+                    </div>
+                    <div class="platform__gauge">
+                        {% include "thefiltershop/partials/gauge_crapometer.html" with crapometer_value=rating.crapometer %}
+                    </div>
+                </div>
+            </article>
+            {% endwith %}
+            {% endfor %}
         </section>
         {% endif %}
 
         <section class="game-section" aria-labelledby="reviews-title">
-            <h2 id="reviews-title">What curators say{% if avg_note > -1 %} <span class="game-section__count">average {{ avg_note|floatformat:1 }} / 5</span>{% endif %}</h2>
+            <h2 id="reviews-title">What curators say</h2>
+            <p class="rating-line">{% include "thefiltershop/partials/stars.html" with avg_note=avg_note %}{% if avg_note > -1 %} <span class="muted">average {{ avg_note|floatformat:1 }} out of 5</span>{% endif %}</p>
             {% for review in reviews %}
                 <article class="review">
-                    <p class="review__head"><strong>{{ review.profile.full_name }}</strong> <span class="review__note">{{ review.note }} / 5</span></p>
+                    <p class="review__head"><strong>Review by {{ review.profile.full_name }}</strong> {% include "thefiltershop/partials/stars.html" with avg_note=review.note %} <span class="review__note">{{ review.note }} / 5</span></p>
                     {% if review.review_txt %}<p>{{ review.review_txt }}</p>{% endif %}
                 </article>
             {% empty %}

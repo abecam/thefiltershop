@@ -1,13 +1,12 @@
+{% comment %}
+A note out of 5 drawn as five stars, partly filled. Needs: avg_note (from -5 to 5; below 0 shows no filled star).
+Shows "Not rated yet" when avg_note is -1 or lower, as on the original site.
+{% endcomment %}
 {% if avg_note > -1 %}
-<div class="avg_note">{{ avg_note }} stars</div>
-<section class="review_stars_wrapper">
-  <div class="review_stars_clip" style=" --review_end_perc:{{avg_note}};">
-    ★★★★★
-  </div>
-  <div class="review_stars_clip_bottom" style=" --review_end_perc:{{avg_note}};" aria-hidden="true">
-    ★★★★★
-  </div>
-</section>
+<span class="stars" role="img" aria-label="{{ avg_note|floatformat:1 }} out of 5 stars" style="--stars: {{ avg_note|stringformat:'f' }}">
+    <span class="stars__row" aria-hidden="true">{% for i in "12345" %}<svg class="icon"><use href="#i-star"></use></svg>{% endfor %}</span>
+    <span class="stars__row stars__row--full" aria-hidden="true">{% for i in "12345" %}<svg class="icon"><use href="#i-star"></use></svg>{% endfor %}</span>
+</span>
 {% else %}
-<div class="avg_note">Not rated yet</div>
+<span class="stars__none">Not rated yet</span>
 {% endif %}

@@ -2,11 +2,14 @@
 
 {% comment %}
 Pages not redesigned yet render their old content in one centred column.
-Search is now in the site header; the old side columns moved to the home page and the footer.
+Search is now in the site header; the old side columns are the shared side column (partials/site_aside.html).
 {% endcomment %}
 {% block main_content %}
-    <div class="wrap legacy-content">
-        {% block content %}
-        {% endblock %}
+    <div class="wrap with-aside legacy-layout">
+        <div class="legacy-content">
+            {% block content %}
+            {% endblock %}
+        </div>
+        <div class="page-redesign">{% include "thefiltershop/partials/site_aside.html" %}</div>
     </div>
 {% endblock %}

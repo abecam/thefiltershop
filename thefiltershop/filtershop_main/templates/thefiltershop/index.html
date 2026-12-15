@@ -8,11 +8,10 @@
 <section class="section section--first" aria-labelledby="spotlight-title">
     <div class="section__head">
         <h2 id="spotlight-title">This week's spotlight</h2>
-        <a href="{% url 'filtershop_games:a_random_artisan_game' %}">Show me a random artisan game</a>
     </div>
     <div class="feature-grid">
-        {% include "thefiltershop/partials/spotlight.html" with game=artisan_of_the_week image=artisan_of_the_week_title_image label="Artisan of the week" default_headline="Developed with love by an artisan" %}
-        {% include "thefiltershop/partials/spotlight.html" with game=indie_of_the_week image=indie_of_the_week_title_image label="Indie of the week" default_headline="Developed with love by an indie studio" %}
+        {% include "thefiltershop/partials/spotlight.html" with game=artisan_of_the_week image=artisan_of_the_week_title_image screenshots=artisan_of_the_week_title_screenshots label="Artisan of the week" default_headline="Developed with love by an artisan" %}
+        {% include "thefiltershop/partials/spotlight.html" with game=indie_of_the_week image=indie_of_the_week_title_image screenshots=indie_of_the_week_title_screenshots label="Indie of the week" default_headline="Developed with love by an indie studio" %}
     </div>
 </section>
 
@@ -31,26 +30,13 @@
         {% endif %}
     </section>
 
-    <aside class="home-aside" aria-label="About The Buoy">
+    <div class="home-aside">
         <div class="side-box">
             <h2>How it works</h2>
             <p>The least known games float to the top. Popularity weighs a game down, and bad practices like pay to win, loot boxes or fake ads sink it below the filter line.</p>
-            <p><a href="{% url 'filtershop_games:explanations' %}">Read how we filter</a></p>
+            <p><a href="{% url 'filtershop_games:explanations' %}">Read how we filter</a> · <a href="{% url 'filtershop_games:explanations' %}">List your game</a></p>
         </div>
-        <div class="side-box">
-            <h2>Daily giveaway</h2>
-            {% if giveaway_already_participated_today %}
-                <p>You are in today's draw. Come back tomorrow for another chance.</p>
-            {% else %}
-                <p>A Steam key from a small studio, every day.</p>
-                <a class="btn btn--block" href="{% url 'filtershop_games:giveaway' %}">Join today's draw</a>
-            {% endif %}
-        </div>
-        <div class="side-box">
-            <h2>Made a small game?</h2>
-            <p>Listing is free for artisans and small indies. We ask for honesty about how your game makes money.</p>
-            <p><a href="{% url 'filtershop_games:explanations' %}">List your game</a></p>
-        </div>
-    </aside>
+        {% include "thefiltershop/partials/site_aside.html" %}
+    </div>
 </div>
 {% endblock %}

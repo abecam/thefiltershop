@@ -10,6 +10,8 @@ and the category filter variables (categories, selected_category).
             <p>{{ intro }}</p>
         </div>
 
+        <div class="with-aside">
+        <div class="with-aside__main">
         <nav class="tabs" aria-label="Kinds of studios">
             <a href="{% url 'filtershop_games:artisans_games' %}"{% if tab == "artisans" %} aria-current="page"{% endif %}>Artisans</a>
             <a href="{% url 'filtershop_games:indies_games' %}"{% if tab == "indies" %} aria-current="page"{% endif %}>Indies</a>
@@ -23,7 +25,7 @@ and the category filter variables (categories, selected_category).
 
         {% if clean_games %}
             <ul class="game-list">
-                {% for game in clean_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
+                {% for game in clean_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game category_url_name=list_url_name %}</li>{% endfor %}
             </ul>
         {% elif not below_the_line_games %}
             <p class="empty">{% if page_obj.number > 1 %}Nothing more here.{% else %}No games here yet{% if selected_category %} in this category. <a href="{% url list_url_name %}">See all categories</a>{% else %}, but soon!{% endif %}{% endif %}</p>
@@ -35,20 +37,27 @@ and the category filter variables (categories, selected_category).
                 <p>These games use bad practices. They stay listed so you know before you buy, always under the clean ones. <a href="{% url 'filtershop_games:game_filters' %}">What the filters mean</a></p>
             </div>
             <ul class="game-list game-list--sunk">
-                {% for game in below_the_line_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game %}</li>{% endfor %}
+                {% for game in below_the_line_games %}<li>{% include "thefiltershop/partials/game_card.html" with game=game category_url_name=list_url_name %}</li>{% endfor %}
             </ul>
         {% endif %}
 
         {% if page_obj.has_other_pages %}
+        {% with cat=selected_category|default_if_none:"" %}
         <nav class="pager" aria-label="Pages">
             {% if page_obj.has_previous %}
-                <a class="btn btn--quiet" href="?{% if selected_category %}category_id={{ selected_category }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous page</a>
+                <a class="btn btn--quiet" href="?{% if cat %}category_id={{ cat }}&{% endif %}page=1">First</a>
+                <a class="btn btn--quiet" href="?{% if cat %}category_id={{ cat }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
             {% endif %}
             <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
-                <a class="btn btn--quiet" href="?{% if selected_category %}category_id={{ selected_category }}&{% endif %}page={{ page_obj.next_page_number }}">Next page</a>
+                <a class="btn btn--quiet" href="?{% if cat %}category_id={{ cat }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                <a class="btn btn--quiet" href="?{% if cat %}category_id={{ cat }}&{% endif %}page={{ page_obj.paginator.num_pages }}">Last</a>
             {% endif %}
         </nav>
+        {% endwith %}
         {% endif %}
+        </div>
+        {% include "thefiltershop/partials/site_aside.html" %}
+        </div>
     </div>
 </div>

@@ -1,0 +1,7 @@
+{# Sale badges laid over a game's image, as on the original site. Needs: game. #}
+{% if game.special_sale > 0 or game.general_sale > 0 %}
+<p class="sale-badges">
+    {% if game.special_sale > 0 %}<span class="sale-badge sale-badge--special">-{{ game.special_sale }}% from the developer</span>{% endif %}
+    {% if game.general_sale > 0 %}<span class="sale-badge">-{{ game.general_sale }}% off</span>{% endif %}
+</p>
+{% endif %}

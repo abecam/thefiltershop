@@ -45,7 +45,7 @@ def index(request):
     return render(request, "thefiltershop/index.html", context)
 
 # What a game card needs, in one query per relation instead of one per card.
-CARD_PREFETCH = ("studios", "image_set", "valueforfilter_set__filter")
+CARD_PREFETCH = ("studios", "categories", "image_set", "valueforfilter_set__filter")
 HOME_LIST_SIZE = 4
 
 def get_home_lists(exclude_ids):

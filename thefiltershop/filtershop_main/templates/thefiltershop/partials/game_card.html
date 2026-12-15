@@ -1,18 +1,26 @@
 {% comment %}
-A game in a list, as one row: image (with its filter bars), name, who made it, headline, good points and both scores.
-The whole row opens the game. Negative filters are always shown, never hidden.
-Needs: game. Views should prefetch 'studios', 'image_set' and 'valueforfilter_set__filter'.
+A game in a list, as one row: image (with its sale badges and filter bars), name, who made it, description,
+categories, good points and both scores. The whole row opens the game; studio and category links stay clickable.
+Negative filters are always shown, never hidden.
+Needs: game. Optional: category_url_name (the list a category badge opens; artisans' games by default).
+Views should prefetch 'studios', 'categories', 'image_set' and 'valueforfilter_set__filter'.
 {% endcomment %}
 {% with neg=game.negative_filter_list pos=game.positive_filter_list image=game.image_set.all.0 %}
 <article class="game-row{% if neg %} game-row--sunk{% endif %}">
     <div class="game-row__media">
         {% if image %}<img src="{{ image.photo.url }}" alt="" loading="lazy" width="460" height="215">{% endif %}
+        {% include "thefiltershop/partials/sale_badges.html" with game=game %}
         {% if neg %}{% include "thefiltershop/partials/filter_bars.html" with filters=neg %}{% endif %}
     </div>
     <div class="game-row__body">
         <h3 class="game-row__title"><a class="game-row__link" href="{% url 'filtershop_games:game' game.id %}">{{ game.name }}</a></h3>
-        <p class="game-row__by">{% for studio in game.studios.all %}{{ studio.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if game.team_size_label %} · {{ game.team_size_label }}{% endif %}</p>
-        {% if game.headline %}<p class="game-row__headline">{{ game.headline }}</p>{% endif %}
+        <p class="game-row__by">{% for studio in game.studios.all %}<a href="{% url 'filtershop_games:studio' studio.id %}">{{ studio.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% if game.team_size_label %} · {{ game.team_size_label }}{% endif %}{% if game.they_have_made_it != "NO" %} · <span class="made-it">They made it!{% if game.they_have_made_it != "YE" %} {{ game.get_they_have_made_it_display }}{% endif %}</span>{% endif %}</p>
+        {% if game.description %}<p class="game-row__desc">{{ game.description|truncatewords:32 }}</p>{% elif game.headline %}<p class="game-row__desc">{{ game.headline }}</p>{% endif %}
+        {% if game.categories.all %}
+            <ul class="game-row__tags" aria-label="Categories">
+                {% for category in game.categories.all %}<li><a class="tag" href="{% if category_url_name %}{% url category_url_name %}{% else %}{% url 'filtershop_games:artisans_games' %}{% endif %}?category_id={{ category.id }}">{{ category.name }}</a></li>{% endfor %}
+            </ul>
+        {% endif %}
         {% if pos %}<p class="game-row__good"><span class="visually-hidden">Good points: </span>{% for filter in pos %}{{ filter.name }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
     </div>
     <dl class="game-row__scores">
