@@ -7,8 +7,10 @@
     <h1 class="page-title">Search results{% if request.GET.keywords %} for “{{ request.GET.keywords }}”{% endif %}</h1>
 </div>
 
-{% if not artisan_games and not indie_games and not other_games and not studios and not publishers and not filters %}
-    <p class="empty section">Nothing found. Try another word, at least 3 letters.</p>
+{% if error %}
+    <p class="empty section">{{ error }}</p>
+{% elif not artisan_games and not indie_games and not other_games and not studios and not publishers and not filters %}
+    <p class="empty section">Nothing found. Try another word.</p>
 {% endif %}
 
 {% if artisan_games %}
