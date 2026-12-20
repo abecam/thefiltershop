@@ -1,6 +1,6 @@
 {% extends "thefiltershop/base_page.html" %}
 {% comment %}
-A game's page, laid out like a store page: its filter bars first, then the game (image and description, screenshots),
+A game's page, laid out like a store page: the game first (image with its filter bars, description, screenshots),
 how to get it and the facts on the side, then its filters in full, the scores per platform and what curators say.
 {% endcomment %}
 
@@ -17,7 +17,6 @@ how to get it and the facts on the side, then its filters in full, the scores pe
 
 <div class="game-layout">
     <div class="game-layout__main filters-order{% if request.COOKIES.filter_view_order == "filters_last" %} filters-last{% endif %}">
-        {% if negative_filters %}<div class="game-bars">{% include "thefiltershop/partials/filter_bars.html" with filters=negative_filters all=True %}</div>{% endif %}
         {% comment %}
         The site keeps small images on purpose (to keep the server cheap), so they are shown at their own size and
         never stretched, the description sits next to the title image, and a note says where the full-size ones are.
@@ -26,6 +25,7 @@ how to get it and the facts on the side, then its filters in full, the scores pe
             <div class="game-media">
                 {% if title_image %}<img src="{{ title_image.photo.url }}" alt="{{ a_game.name }}, title image">{% endif %}
                 {% include "thefiltershop/partials/sale_badges.html" with game=a_game %}
+                {% if negative_filters %}{% include "thefiltershop/partials/filter_bars.html" with filters=negative_filters all=True %}{% endif %}
             </div>
             <div class="game-hero__text">
                 {% if a_game.headline %}<p class="game-section__lead">{{ a_game.headline }}</p>{% endif %}

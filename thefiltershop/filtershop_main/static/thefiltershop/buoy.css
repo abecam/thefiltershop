@@ -1,19 +1,14 @@
 /* The Buoy, catalogue stylesheet.
-   A dense game catalogue dressed in the original Buoy look: the sea-green page, the red and white
-   outlined logo, the dark gradient strip, the mint menu and buttons, and the coloured side boxes
-   (yellow giveaway, mint, sage, sand). Titles, menu and buttons use Glametrix, the logo BroshK;
-   long text uses the system UI face so it stays easy to read.
+   A compact, modern game catalogue with a few well-worn pieces of the original site: the outlined logo
+   resting on the crooked filter strip, the same strip (scuffed and fading) under every section title,
+   a breath of its sea green, its green buttons and its yellow giveaway box.
+   Glametrix is the voice of the interface: titles, menu, tabs, buttons, tags and labels. Descriptions and
+   small facts use the system UI face, which stays readable at compact sizes.
    Red only ever means a bad practice and green a good one; both are drawn as the site's filter bars. */
 
 @font-face {
   font-family: "BroshK";
   src: url("BroshK.ttf") format("truetype");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Glametrix";
-  src: url("Glametrix.otf") format("opentype");
-  font-weight: 400;
   font-display: swap;
 }
 @font-face {
@@ -24,51 +19,52 @@
 }
 
 :root {
-  /* The original site's colours. */
-  --bg: #d5ffee;
+  --bg: #edf6f1;
   --surface: #ffffff;
-  --sunk: #e7efeb;
-  --ink: #14261f;
-  --muted: #4a5f57;
-  --line: #c4e3d5;
-  --line-strong: #8fc2ab;
+  --sunk: #dfeae4;
+  --ink: #17212b;
+  --muted: #4f5d63;
+  --line: #d0dfd7;
+  --line-strong: #a9c3b6;
 
-  --mint: #aeeed1;
-  --mint-strong: #40e29e;
+  --navy: #102a3d;
+  --navy-2: #1b3d56;
+  --navy-line: #2c5372;
+  --on-navy: #f1f5f8;
+  --on-navy-muted: #b9cad7;
+
+  /* From the original site. */
+  --mint: #40e29e;
   --mint-hover: #2fd08c;
-  --sage: #a0dbc0;
   --giveaway: #f3e039;
-  --sand: #f7d794;
-  --logo-red: #e3241b;
+  --logo-red: #ee2a1f;
+  --strip: url("images/FilterWhiteGr.png");
 
-  /* Deep sea blue, from the old giveaway button: links on hover, focus, the developer's own sale. */
-  --buy: #13678a;
-  --buy-hover: #0e5170;
+  /* Links on hover, focus, the developer's own sale. */
+  --accent: #13678a;
 
   --bad: #a1261b;
   --good: #1d6a3b;
 
   --radius: 4px;
-  --round: 12px;
 
-  /* Glametrix everywhere, as on the original site. Its small letters are short (x-height 0.34 em,
-     where most text faces have about 0.5), so every size below is about a third larger than usual. */
-  --font: "Glametrix", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-title: var(--font);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-title: "Glametrix", system-ui, sans-serif;
 
-  --step--1: 1.0625rem;
-  --step-0: 1.25rem;
-  --step-1: 1.45rem;
-  --step-2: 1.8rem;
-  --step-3: clamp(2.3rem, 1.8rem + 1.8vw, 3.1rem);
-  --title-1: 1.5rem;
-  --title-2: 2rem;
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.125rem;
+  --step-2: 1.5rem;
+  --step-3: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem);
+  /* Glametrix runs small (short x-height), so titles set in it get their own, larger sizes. */
+  --title-1: 1.3rem;
+  --title-2: 1.8rem;
 
   --gap: clamp(1rem, 0.6rem + 1.4vw, 1.5rem);
   --section: clamp(2rem, 1.4rem + 2vw, 3rem);
   --wrap: 1180px;
-  --wrap-wide: 1880px;
-  --side: 270px;
+  --wrap-wide: 1840px;
+  --side: 236px;
 }
 
 /* ---------- Base ---------- */
@@ -82,18 +78,17 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 var(--step-0)/1.4 var(--font);
-  font-synthesis: none;
+  font: 400 var(--step-0)/1.5 var(--font);
   font-variant-numeric: tabular-nums;
   text-rendering: optimizeLegibility;
 }
 
-::selection { background: var(--mint); color: var(--ink); }
+::selection { background: #bdf3da; color: var(--ink); }
 
 h1, h2, h3, h4 { margin: 0; line-height: 1.15; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
 img { max-width: 100%; height: auto; }
-input { caret-color: var(--buy); }
+input { caret-color: var(--accent); }
 
 /* Links in the redesigned parts: undo the old global link "buttons" from style.css. */
 .site-header a, .site-footer a, .page-redesign a, .site-aside a, .legacy-content .page-title a {
@@ -113,9 +108,9 @@ input { caret-color: var(--buy); }
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
-.page-redesign :where(a:not(.btn)):hover, .site-aside :where(a:not(.btn)):hover { text-decoration-color: currentColor; color: var(--buy); }
+.page-redesign :where(a:not(.btn)):hover, .site-aside :where(a:not(.btn)):hover { text-decoration-color: currentColor; color: var(--accent); }
 
-:focus-visible { outline: 2px solid var(--buy); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .wrap { width: min(100% - 2 * var(--gap), var(--wrap)); margin-inline: auto; }
 
@@ -151,188 +146,173 @@ input { caret-color: var(--buy); }
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 40px;
-  padding: 0.45rem 1rem;
-  border: 1px solid var(--mint-hover);
-  border-radius: 10px;
-  background: var(--mint-strong);
+  min-height: 38px;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #27b577;
+  border-radius: var(--radius);
+  background: var(--mint);
   color: var(--ink);
-  font: 700 1.2rem/1.1 var(--font-title);
+  font: 700 1.1rem/1.1 var(--font-title);
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.12s ease-out, border-color 0.12s ease-out;
 }
-.btn:hover, a.btn:hover { background: var(--mint-hover); border-color: #22b878; color: var(--ink); }
+.btn:hover, a.btn:hover { background: var(--mint-hover); border-color: #1c9560; color: var(--ink); }
+
+.btn--dark, a.btn--dark { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn--dark:hover, a.btn--dark:hover { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
 
 .btn--quiet, a.btn--quiet { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
-.btn--quiet:hover, a.btn--quiet:hover { background: #effcf6; border-color: var(--ink); color: var(--ink); }
-
-.btn--dark, a.btn--dark { background: var(--ink); border-color: var(--ink); color: #fff; }
-.btn--dark:hover, a.btn--dark:hover { background: #24423a; border-color: #24423a; color: #fff; }
+.btn--quiet:hover, a.btn--quiet:hover { background: var(--surface); border-color: var(--ink); color: var(--ink); }
 
 .btn--block, a.btn--block { display: flex; width: 100%; justify-content: space-between; }
-.btn__note { font: 700 var(--step--1)/1.1 var(--font); opacity: 0.9; }
+.btn__note { font-weight: 600; font-size: var(--step--1); opacity: 0.9; }
 
-/* ---------- Header: logo, gradient strip and mint menu, as on the original site ---------- */
+/* ---------- Header: one compact bar, hung on the original filter strip ---------- */
 
-.site-header { background: var(--bg); }
-.site-header__top,
-.main-nav ul {
-  width: min(100% - 2 * var(--gap), var(--wrap-wide));
-  margin-inline: auto;
+.site-header {
+  position: relative;
+  /* The bar stops halfway down the strip, so the strip's crooked edge hangs over the page. */
+  background: linear-gradient(var(--navy), var(--navy)) top / 100% calc(100% - 15px) no-repeat;
+  color: var(--on-navy);
 }
-.site-header__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.5rem 2rem;
-  padding-top: 0.9rem;
-}
-.site-header__top .search { align-self: center; }
-
-/* The logo is lettered like the old one: white and red letters with a black outline and a soft shadow. */
-.logo {
-  /* As big as the old logo, and resting on the strip: its foot dips into it. */
+.site-header__inner {
   position: relative;
   z-index: 1;
-  margin-bottom: -0.16em;
-  font: 400 clamp(3.2rem, 1.9rem + 4.4vw, 6.4rem)/0.85 "BroshK", var(--font);
-  letter-spacing: -0.02em;
-  color: #fff;
-  -webkit-text-stroke: 0.055em #000;
-  paint-order: stroke fill;
-  text-shadow: 0.08em 0.08em 0 rgb(128 128 128 / 38%);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.logo__red { color: var(--logo-red); }
-.logo--small { margin: 0; font-size: 1.6rem; line-height: 1; -webkit-text-stroke-width: 0.05em; text-shadow: none; }
-
-.site-strip {
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: clamp(46px, 36px + 1.5vw, 64px);
-  margin: 0;
-  /* The strip image is dark in its middle: narrow screens show that part, wide screens all of it. */
-  background: url("images/FilterWhiteGr.png") center / max(100%, 1400px) 100% no-repeat;
-  color: #d6d6f5;
-  font: 700 clamp(1.3rem, 1rem + 1vw, 1.9rem)/1 var(--font-title);
-  text-shadow: 1px 1px 0 #000;
-  text-align: center;
+  gap: 0.25rem 2rem;
+  width: min(100% - 2 * var(--gap), var(--wrap-wide));
+  min-height: 62px;
+}
+/* The strip is a photo-like image, slightly crooked and fading out on the right. Narrow screens show its middle. */
+.site-header::after {
+  content: "";
+  display: block;
+  height: 38px;
+  margin-top: -14px;
+  background: var(--strip) center / max(100%, 1100px) 100% no-repeat;
 }
 
-.main-nav { margin-top: 0.6rem; }
-.main-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem;
-  padding: 0.35rem;
-  list-style: none;
-  border-radius: var(--round);
-  background: var(--mint);
-}
-.site-header .main-nav a {
-  display: block;
-  padding: 0.4rem 0.65rem;
-  border-radius: 9px;
-  color: var(--ink);
-  font: 700 1.25rem/1.1 var(--font-title);
+.logo, .site-header a.logo {
+  color: #fff;
+  font: 400 1.5rem/1 "BroshK", var(--font);
+  letter-spacing: -0.02em;
+  -webkit-text-stroke: 0.07em #000;
+  paint-order: stroke fill;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.12s ease-out;
 }
-.site-header .main-nav a:hover { background: #c9f6e2; }
-.site-header .main-nav a[aria-current="page"] { background: var(--mint-strong); }
-.site-header .main-nav a.main-nav__giveaway { background: var(--giveaway); }
-.site-header .main-nav a.main-nav__giveaway:hover { background: #f5e86f; }
-.site-header .main-nav a.main-nav__giveaway[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--ink); }
+/* Bigger than the bar, so its foot rests on the strip. */
+.site-header a.logo {
+  margin-bottom: -0.3em;
+  font-size: clamp(2.9rem, 2.3rem + 1.5vw, 3.9rem);
+  text-shadow: 0.05em 0.06em 0 rgb(0 0 0 / 45%);
+}
+.logo__red { color: var(--logo-red); }
+.logo--small { color: var(--ink); font-size: 1.15rem; letter-spacing: 0; -webkit-text-stroke: 0; }
+
+.main-nav ul { display: flex; align-items: center; gap: 0.25rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+.site-header .main-nav a {
+  display: block;
+  padding: 0.3rem 0;
+  border-bottom: 2px solid transparent;
+  color: var(--on-navy-muted);
+  font: 700 1.2rem/1.1 var(--font-title);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-header .main-nav a:hover { color: var(--on-navy); }
+.site-header .main-nav a[aria-current="page"] { color: var(--on-navy); border-bottom-color: var(--mint); }
+.site-header .main-nav a.main-nav__giveaway { padding: 0.3rem 0.65rem; border: 0; border-radius: var(--radius); background: var(--giveaway); color: var(--ink); }
+.site-header .main-nav a.main-nav__giveaway:hover { background: #fbee6c; color: var(--ink); }
 
 .search { position: relative; display: flex; margin-left: auto; }
 .search input {
-  width: 320px;
-  min-height: 40px;
-  padding: 0.4rem 2.6rem 0.4rem 0.85rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--ink);
+  width: 270px;
+  min-height: 36px;
+  padding: 0.4rem 2.4rem 0.4rem 0.75rem;
+  border: 1px solid var(--navy-line);
+  border-radius: var(--radius);
+  background: var(--navy-2);
+  color: var(--on-navy);
   font: inherit;
+  caret-color: var(--on-navy);
 }
-.search input::placeholder { color: var(--muted); opacity: 1; }
-.search input:focus { outline: 2px solid var(--buy); outline-offset: 0; border-color: var(--buy); }
+.search input::placeholder { color: var(--on-navy-muted); opacity: 1; }
+.site-header :focus-visible { outline-color: var(--mint); }
 .search__go {
   position: absolute;
   top: 0; right: 0; bottom: 0;
-  width: 2.6rem;
+  width: 2.4rem;
   border: 0;
   background: none;
-  color: var(--muted);
+  color: var(--on-navy-muted);
   cursor: pointer;
 }
-.search__go:hover { color: var(--ink); }
+.search__go:hover { color: var(--on-navy); }
 
 @media (max-width: 900px) {
-  .main-nav ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .search input { width: min(46vw, 320px); }
-}
-@media (max-width: 560px) {
-  .search { width: 100%; }
+  .site-header__inner { flex-wrap: wrap; padding: 0.6rem 0 0.9rem; }
+  .site-header a.logo { margin-bottom: 0; font-size: 2.5rem; }
+  .search { flex: 1 1 0; min-width: 0; }
   .search input { width: 100%; }
+  .main-nav { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .main-nav ul { gap: 1.1rem; }
+}
+/* Phones: the whole menu fits, giveaway included. */
+@media (max-width: 480px) {
+  .main-nav ul { gap: 0.7rem; justify-content: space-between; }
+  .site-header .main-nav a { font-size: 1.1rem; }
+  .site-header .main-nav a.main-nav__giveaway { padding-inline: 0.45rem; }
+  .main-nav__daily { display: none; }
 }
 
-/* ---------- Page between the two side columns ---------- */
+/* ---------- The page and the site's side columns ---------- */
 
+/* Phones: the side columns follow the page. Medium screens: stacked beside it. Wide screens: one on each side.
+   Game, studio and publisher pages have a side column of their own, so theirs come up a little later. */
 .site-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "main" "left" "right";
-  gap: 1.25rem;
+  gap: 1rem 2rem;
   align-items: start;
   width: min(100% - 2 * var(--gap), var(--wrap-wide));
-  margin: 1.25rem auto 0;
+  margin: 1.1rem auto 0;
 }
-.site-grid__main {
-  grid-area: main;
-  min-width: 0;
-  padding: 0 clamp(1rem, 0.5rem + 1.6vw, 2rem) 2rem;
-  border-radius: var(--round);
-  background: var(--surface);
-}
+.site-grid__main { grid-area: main; min-width: 0; }
 .site-grid__main .wrap { width: auto; margin-inline: 0; }
+.site-grid__main .page-title, .site-grid__main .section--first, .site-grid__main .game-title { margin-top: 0; }
+.site-aside { display: grid; gap: 0.75rem; align-content: start; }
 .site-aside--left { grid-area: left; }
 .site-aside--right { grid-area: right; }
 
 @media (min-width: 600px) {
   .site-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "main main" "left right"; }
 }
-/* Medium screens: both columns stacked on the right of the page. */
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .site-grid:not(.site-grid--detail) {
     grid-template-columns: minmax(0, 1fr) var(--side);
     grid-template-rows: auto 1fr;
     grid-template-areas: "main left" "main right";
   }
 }
-/* Wide screens: the original layout, one column on each side. Game, studio and publisher pages
-   have their own side column too: from 1360px both site columns stack on the left, from 1750px
-   one goes on each side. Below that they sit under the page, and the yellow Giveaway menu item
-   still shows the daily giveaway on every page. */
-@media (min-width: 1500px) {
-  .site-grid:not(.site-grid--detail) {
-    grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
-    grid-template-rows: auto;
-    grid-template-areas: "left main right";
-  }
-}
-@media (min-width: 1360px) {
+@media (min-width: 1280px) {
   .site-grid--detail {
     grid-template-columns: var(--side) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: "left main" "right main";
   }
 }
-@media (min-width: 1750px) {
+@media (min-width: 1440px) {
+  .site-grid:not(.site-grid--detail) {
+    grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+    grid-template-rows: auto;
+    grid-template-areas: "left main right";
+  }
+}
+@media (min-width: 1640px) {
   .site-grid--detail {
     grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
     grid-template-rows: auto;
@@ -359,9 +339,9 @@ input { caret-color: var(--buy); }
   align-items: baseline;
   justify-content: space-between;
   gap: 0.35rem 1.5rem;
-  margin-bottom: 0.9rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid var(--ink);
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.85rem;
+  background: var(--strip) left bottom / 100% 12px no-repeat;
 }
 .section__head h2 { font: 700 var(--title-2)/1.1 var(--font-title); }
 .section__head a { font-weight: 600; font-size: var(--step--1); }
@@ -373,6 +353,7 @@ input { caret-color: var(--buy); }
 
 /* Old pages, shown in one column until they are redesigned. */
 .legacy-content { padding-top: 0.5rem; }
+.legacy-content :is(p, li) { max-width: 85ch; }
 
 /* ---------- Tabs and categories ---------- */
 
@@ -390,12 +371,12 @@ input { caret-color: var(--buy); }
   padding: 0.6rem 0;
   border-bottom: 3px solid transparent;
   color: var(--muted);
-  font: 700 1.3rem/1.1 var(--font-title);
+  font: 700 1.2rem/1.1 var(--font-title);
   text-decoration: none;
   white-space: nowrap;
 }
 .page-redesign .tabs a:hover { color: var(--ink); }
-.page-redesign .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--mint-strong); }
+.page-redesign .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
 
 .category-filter { margin: 1rem 0 1.25rem; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
@@ -406,12 +387,11 @@ input { caret-color: var(--buy); }
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
-  font-size: var(--step--1);
-  font-weight: 600;
+  font: 700 1rem/1.25 var(--font-title);
   text-decoration: none;
 }
 .page-redesign a.tag:hover { border-color: var(--ink); color: var(--ink); }
-.page-redesign a.tag[aria-current="page"] { background: var(--mint-strong); border-color: var(--mint-hover); color: var(--ink); }
+.page-redesign a.tag[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 
 /* ---------- Filter bars: the site's own red and green bars, with the filter's name on them ---------- */
 
@@ -420,8 +400,7 @@ input { caret-color: var(--buy); }
   padding: 0.4rem 0.65rem 0.42rem;
   background: url("images/FilterRed.png") center / 100% 175% no-repeat;
   color: #fff;
-  font: 700 1rem/1.1 var(--font);
-  letter-spacing: 0.01em;
+  font: 700 1rem/1 var(--font-title);
   text-shadow: 0 1px 1px rgb(0 0 0 / 45%);
 }
 .filter-bar--good { background-image: url("images/FilterGreen.png"); }
@@ -468,11 +447,11 @@ input { caret-color: var(--buy); }
 .game-row__title { font: 700 var(--title-1)/1.15 var(--font-title); }
 .page-redesign .game-row__link { text-decoration: none; }
 .game-row__link::after { content: ""; position: absolute; inset: 0; }
-.game-row:hover .game-row__link { color: var(--buy); }
+.game-row:hover .game-row__link { color: var(--accent); }
 .game-row__by { color: var(--muted); font-size: var(--step--1); }
 .game-row__desc { margin-top: 0.25rem; max-width: 62ch; }
 .game-row__tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.35rem 0 0; padding: 0; list-style: none; }
-.page-redesign .game-row__tags a.tag { padding: 0.05rem 0.45rem; font-size: 1rem; font-weight: 600; }
+.page-redesign .game-row__tags a.tag { padding: 0 0.4rem; font-size: 0.95rem; }
 /* Links inside a row sit above the row's own link, so they stay clickable. */
 .game-row__by a, .game-row__tags a, .feature__by a { position: relative; z-index: 1; }
 .made-it { color: var(--good); font-weight: 700; }
@@ -489,7 +468,7 @@ input { caret-color: var(--buy); }
   .game-row__desc { display: none; }
   .game-row__scores { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; }
   .game-row__scores div { padding: 0; border: 0; justify-content: flex-start; white-space: nowrap; }
-  .game-row .filter-bar { padding: 0.25rem 0.45rem; font-size: 0.9rem; }
+  .game-row .filter-bar { padding: 0.2rem 0.4rem; font-size: 0.85rem; }
 }
 
 /* ---------- The filter line ---------- */
@@ -505,7 +484,7 @@ input { caret-color: var(--buy); }
 .filter-line h2 { font: 700 var(--title-2)/1.1 var(--font-title); }
 .filter-line p { margin-top: 0.3rem; color: var(--muted); max-width: 70ch; }
 .game-list--sunk { padding: 0 0.6rem; background: var(--sunk); border-radius: var(--radius); }
-.game-list--sunk .game-row:hover { background: #f6f5f1; }
+.game-list--sunk .game-row:hover { background: #edf4f0; }
 
 /* ---------- Home ---------- */
 
@@ -516,40 +495,39 @@ input { caret-color: var(--buy); }
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 52%) minmax(0, 1fr);
-  grid-template-rows: auto auto auto 1fr;
+  grid-template-rows: repeat(5, auto) 1fr;
   column-gap: 1rem;
   row-gap: 0.25rem;
   align-content: start;
 }
-.feature > :not(.feature__media) { grid-column: 2; }
+.feature > :not(.feature__visual) { grid-column: 2; }
+.feature__visual { grid-row: 1 / -1; align-self: start; }
 @media (max-width: 520px) {
   .feature { grid-template-columns: 1fr; }
-  .feature > :not(.feature__media) { grid-column: 1; }
+  .feature > :not(.feature__visual) { grid-column: 1; }
+  .feature__visual { grid-row: auto; margin-bottom: 0.4rem; }
 }
 .feature__media {
   position: relative;
   aspect-ratio: 460 / 215;
-  grid-row: 1 / -1;
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--sunk);
 }
-@media (max-width: 520px) { .feature__media { grid-row: auto; margin-bottom: 0.4rem; } }
 .feature__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
 .feature:hover .feature__media img { transform: scale(1.02); }
 .feature__title { font: 700 var(--title-1)/1.15 var(--font-title); }
 .page-redesign .feature__link { text-decoration: none; }
 .feature__link::after { content: ""; position: absolute; inset: 0; }
-.feature:hover .feature__link { color: var(--buy); }
+.feature:hover .feature__link { color: var(--accent); }
 .feature__by { color: var(--muted); font-size: var(--step--1); }
 .feature__headline { max-width: 60ch; font-weight: 600; }
 .feature__desc { max-width: 60ch; color: var(--muted); font-size: var(--step--1); }
 .feature__shots {
-  grid-column: 1 / -1 !important;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.4rem;
-  margin: 0.6rem 0 0;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -573,15 +551,14 @@ input { caret-color: var(--buy); }
   border-radius: 2px;
   background: var(--good);
   color: #fff;
-  font: 700 1rem/1.3 var(--font);
+  font: 700 0.75rem/1.3 var(--font);
 }
-.sale-badge--special { background: var(--buy); }
+.sale-badge--special { background: var(--accent); }
 
 /* ---------- Side column (from the original site's left and right columns) ---------- */
 
-.site-aside { display: grid; gap: 1rem; align-content: start; }
 .side-box__buttons { display: grid; gap: 0.5rem; }
-.side-links { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.side-links { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
 .kofi img { display: block; height: 36px; width: auto; }
 .site-aside a.help-link {
   display: flex;
@@ -607,15 +584,9 @@ input { caret-color: var(--buy); }
   background: var(--surface);
 }
 .side-box h2 { font: 700 var(--title-1)/1.15 var(--font-title); }
-
-/* The site's side boxes keep the original colours. */
-.site-aside .side-box { border: 0; border-radius: var(--round); }
-.side-box--giveaway { background: var(--giveaway); }
-.side-box--random { background: var(--mint); }
-.side-box--recommend { background: var(--sage); }
-.side-box--help { background: var(--sand); }
-.site-aside .little_anim { padding: 0; background: none; }
-.side-box--random .side-box__buttons .btn { justify-content: center; }
+.site-aside .side-box { gap: 0.5rem; padding: 0.8rem 0.9rem 0.9rem; font-size: var(--step--1); }
+.side-box--giveaway { border-color: #d9c61f; background: var(--giveaway); }
+.site-aside .little_anim { padding: 0; border: 0; background: none; }
 .side-box__note { color: var(--muted); font-size: var(--step--1); }
 
 /* ---------- Game, studio and publisher pages ---------- */
@@ -628,48 +599,36 @@ input { caret-color: var(--buy); }
 
 .game-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 2rem;
   align-items: start;
 }
 @media (max-width: 900px) { .game-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
 .game-layout__side { display: grid; gap: 1rem; }
 @media (min-width: 901px) { .game-layout__side { position: sticky; top: 1rem; } }
 
-/* Filter bars across the top of the game, as on the original game page. */
-.game-bars .filter-bars { position: static; gap: 2px; }
-.game-bars .filter-bar { padding: 0.5rem 0.85rem; font-size: var(--step-0); }
-
-/* The site stores small images on purpose: they are never stretched past their own size. */
-.game-hero {
-  display: grid;
-  grid-template-columns: minmax(0, auto) minmax(16rem, 1fr);
-  gap: 1.25rem;
-  align-items: start;
-  margin-top: 0.75rem;
-}
+/* The site stores small images on purpose, so they are never stretched past their own size. The description
+   sits beside the title image, and the game's filter bars hang right under that image. */
+.game-hero { display: grid; grid-template-columns: fit-content(60%) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 @media (max-width: 700px) { .game-hero { grid-template-columns: minmax(0, 1fr); } }
-.game-media { position: relative; justify-self: start; max-width: 100%; }
-.game-media img { display: block; width: auto; max-width: 100%; height: auto; border-radius: var(--radius); }
+.game-media { position: relative; justify-self: start; max-width: 100%; overflow: hidden; border-radius: var(--radius); }
+.game-media img { display: block; width: auto; max-width: 100%; height: auto; }
+.game-media .filter-bars { position: static; }
+.game-media .filter-bar { padding: 0.35rem 0.7rem 0.4rem; font-size: 1.1rem; }
 .game-hero__text { display: grid; gap: 0.6rem; align-content: start; }
+.game-hero__text .game-section__lead { color: var(--ink); font-weight: 600; }
 
-.game-shots { margin-top: 1rem; }
-.shots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.shots img { display: block; width: auto; max-width: 100%; height: auto; max-height: 150px; border-radius: 2px; }
-.shots__note { margin-top: 0.4rem; color: var(--muted); font-size: var(--step--1); }
+.game-shots { margin-top: 0.75rem; }
+.shots { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.shots img { display: block; width: auto; max-width: 100%; height: auto; max-height: 130px; border-radius: 2px; }
+@media (max-width: 600px) { .shots li { width: calc(50% - 0.25rem); } }
+.shots__note { margin-top: 0.35rem; color: var(--muted); font-size: var(--step--1); }
 
 .game-section { display: grid; gap: 0.75rem; margin-top: 2rem; }
 .game-section--first { margin-top: 0; }
 .game-section > h2 {
-  padding-bottom: 0.4rem;
-  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.8rem;
+  background: var(--strip) left bottom / 100% 12px no-repeat;
   font: 700 var(--title-2)/1.1 var(--font-title);
 }
 .game-section > p { max-width: 70ch; }
@@ -726,16 +685,16 @@ input { caret-color: var(--buy); }
   align-items: end;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding-bottom: 0.4rem;
-  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.8rem;
+  background: var(--strip) left bottom / 100% 12px no-repeat;
 }
 .game-section__head h2 { font: 700 var(--title-2)/1.1 var(--font-title); }
-.btn--small, a.btn--small { min-height: 32px; padding: 0.3rem 0.7rem; font-size: var(--step--1); }
+.btn--small, a.btn--small { min-height: 32px; padding: 0.3rem 0.7rem; font-size: 1rem; }
 
 /* Filters first (the default) or at the end of the main column, from the filter_view_order cookie. */
 .filters-order { display: flex; flex-direction: column; }
 .filters-order > * { order: 2; }
-.filters-order > .game-bars, .filters-order > .game-hero, .filters-order > .game-shots, .filters-order > .game-section--first { order: 0; }
+.filters-order > .game-hero, .filters-order > .game-shots, .filters-order > .game-section--first { order: 0; }
 .filters-order > #filters { order: 1; }
 .filters-order.filters-last > #filters { order: 3; }
 
@@ -767,7 +726,7 @@ input { caret-color: var(--buy); }
 
 .filter-list { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
 .filter-entry { display: grid; gap: 0.3rem; }
-.filter-entry .filter-bar { font-size: var(--step--1); padding: 0.45rem 0.75rem; }
+.filter-entry .filter-bar { font-size: 1.1rem; padding: 0.45rem 0.75rem; }
 .filter-entry__desc { max-width: 70ch; padding-inline: 0.75rem; }
 .filter-entry__fix { max-width: 70ch; padding-inline: 0.75rem; color: var(--muted); font-size: var(--step--1); }
 
@@ -871,17 +830,16 @@ input { caret-color: var(--buy); }
 
 .site-footer {
   margin-top: var(--section);
-  padding: 1.5rem 0 2rem;
-  background: var(--mint);
+  padding: 1.75rem 0 2rem;
+  border-top: 1px solid var(--line-strong);
   color: var(--muted);
   font-size: var(--step--1);
 }
-.site-footer__inner { display: grid; gap: 0.75rem; }
-.site-footer .wrap { width: min(100% - 2 * var(--gap), var(--wrap-wide)); }
+.site-footer__inner { display: grid; gap: 0.75rem; width: min(100% - 2 * var(--gap), var(--wrap-wide)); }
 .site-footer__about { color: var(--ink); }
 .site-footer__about .logo { margin-right: 0.35rem; }
 .site-footer__links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0; padding: 0; list-style: none; }
-.site-footer a { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 0.2em; }
+.site-footer a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
 .site-footer a:hover { color: var(--ink); text-decoration-color: currentColor; }
 
 /* ---------- Cookie bar ---------- */
