@@ -1,12 +1,27 @@
 import random
 from django.shortcuts import render
 from django.db.models import Q
-from django.db.models import Count
+from django.db.models import Count, Case, When, IntegerField
 from django.core.paginator import Paginator
 
 from .view_a_game import game
 
 from ..models import Videogame_common, Game_Category, Studio, Publisher
+from .main import CARD_PREFETCH
+
+def with_filter_line_order(queryset):
+    """Clean games first, least known first. Games with a negative filter always come after them (below the filter line)."""
+    return (queryset
+            .annotate(number_of_bad=Count("valueforfilter", filter=Q(valueforfilter__filter__is_positive=False), distinct=True))
+            .annotate(below_the_line=Case(When(number_of_bad=0, then=0), default=1, output_field=IntegerField()))
+            .order_by("below_the_line", "known_popularity", "name")
+            .prefetch_related(*CARD_PREFETCH))
+
+def split_by_filter_line(page_obj):
+    """The games of one page, split in two lists: above and below the filter line."""
+    games = list(page_obj)
+    return {"clean_games": [game for game in games if not game.number_of_bad],
+            "below_the_line_games": [game for game in games if game.number_of_bad]}
 
 def get_selected_category(request):
     """Return the category chosen with ?category_id=, or None if it is missing, not a number or unknown."""
@@ -37,11 +52,11 @@ def get_artisans_games(request):
     if selected_category:
         list_of_games_artisan = list_of_games_artisan.filter(categories=selected_category)
 
-    paginator = Paginator(list_of_games_artisan, 8)  
+    paginator = Paginator(with_filter_line_order(list_of_games_artisan), 8)  
 
     page_obj = paginator.get_page(page_number)
 
-    context = {"page_obj": page_obj, **category_context(selected_category)}
+    context = {"page_obj": page_obj, **split_by_filter_line(page_obj), **category_context(selected_category)}
 
     return render(request, "thefiltershop/artisans_games.html", context)
 
@@ -55,12 +70,12 @@ def get_indies_games(request):
     if selected_category:
         list_of_games_indies = list_of_games_indies.filter(categories=selected_category)
         
-    paginator = Paginator(list_of_games_indies, 8)
+    paginator = Paginator(with_filter_line_order(list_of_games_indies), 8)
 
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 
-    context = {"page_obj": page_obj, **category_context(selected_category)}
+    context = {"page_obj": page_obj, **split_by_filter_line(page_obj), **category_context(selected_category)}
 
     return render(request, "thefiltershop/indies_games.html", context)
 
@@ -73,12 +88,12 @@ def get_artisans_and_indies_games_that_made_it(request):
     if selected_category:
         list_of_games_that_made_it = list_of_games_that_made_it.filter(categories=selected_category)
 
-    paginator = Paginator(list_of_games_that_made_it, 25)  # Show 25 contacts per page.
+    paginator = Paginator(with_filter_line_order(list_of_games_that_made_it), 25)  # Show 25 contacts per page.
 
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 
-    context = {"page_obj": page_obj, **category_context(selected_category)}
+    context = {"page_obj": page_obj, **split_by_filter_line(page_obj), **category_context(selected_category)}
     
     return render(request, "thefiltershop/they_made_it.html", context)
 
@@ -91,12 +106,12 @@ def get_best_of_the_rest(request):
     if selected_category:
         list_of_best_of_the_rest = list_of_best_of_the_rest.filter(categories=selected_category)
         
-    paginator = Paginator(list_of_best_of_the_rest, 25)  # Show 25 contacts per page.
+    paginator = Paginator(with_filter_line_order(list_of_best_of_the_rest), 25)  # Show 25 contacts per page.
 
     page_number = request.GET.get("page")
     page_obj = paginator.get_page(page_number)
 
-    context = {"page_obj": page_obj, **category_context(selected_category)}
+    context = {"page_obj": page_obj, **split_by_filter_line(page_obj), **category_context(selected_category)}
 
     return render(request, "thefiltershop/best_of_the_rest.html", context)
 

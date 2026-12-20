@@ -1,17 +1,9 @@
-{% extends "thefiltershop/base_center_simple.html" %}
+{% extends "thefiltershop/base.html" %}
 
 {% block title %}Best of the rest...{% if selected_category_name %} - {{ selected_category_name }}{% endif %}{% endblock %}
+{% block legacy_css %}{% endblock %}
+{% block page_heading %}{% endblock %}
 
-{% block title_content %}Best of the rest...{% if selected_category_name %} - {{ selected_category_name }}{% endif %}{% endblock %}
-
-{% block centersimplecolumn %}
-<h1>Other games we still recommend</h1>
-{% if page_obj.paginator.count == 0 %}
-    <h2>None yet!</h2>
-{% endif %}
-{% include "thefiltershop/partials/category_filter.html" with list_url_name="filtershop_games:best_of_the_rest" %}
-<div class="col-container">
-    {% include "thefiltershop/partials/list_of_best_of_the_rest_games.html" with page_obj=page_obj%}
-</div>
-
+{% block main_content %}
+{% include "thefiltershop/partials/game_list_page.html" with heading="Best of the rest" tab="rest" list_url_name="filtershop_games:best_of_the_rest" intro="Games from bigger studios that we still recommend." %}
 {% endblock %}

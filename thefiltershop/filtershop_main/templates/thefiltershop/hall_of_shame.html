@@ -1,73 +1,114 @@
-{% extends "thefiltershop/base_center_simple.html" %}
+{% extends "thefiltershop/base_page.html" %}
 
 {% block title %}The Hall of Shame{% endblock %}
 
-{% block title_content %}Hall of shame!{% endblock %}
+{% block page %}
+<div class="list-head">
+    <h1 class="page-title">Hall of Shame</h1>
+    <p>The ones that lied to us: games, studios, publishers and shops that hid what they really do.</p>
+</div>
 
-{% block centersimplecolumn %}
-<h1>
-    The Hall of Shame: the ones that lied to us!
-</h1>
-{% if sponsors.count > 0 %}
-    <h2>Sponsors... Sorry you need to behave too!</h2>
-    {% for sponsor in sponsors %}
-    <div class="one_item_in_hall_of_shame">
-        <img src="{{sponsor.sponsor_logo.url}}" alt="{{sponsor.name}}" width="200px"> {{ sponsor.descriptionOfShame }}
-    </div>
-    {% endfor %}
-{% endif %}
-{% if studios.count > 0 %}
-    <h2>Studios</h2>
-    {% for studio in studios %}
-    <div class="one_item_in_hall_of_shame">
-        {{studio.name}} - {{ studio.descriptionOfShame }}
-    </div>
-    {% endfor %}
-{% endif %}
-{% if publishers.count > 0 %}
-    <h2>Publishers</h2>
-    {% for publisher in publishers %}
-    <div class="one_item_in_hall_of_shame">
-        {{publisher.name}} - {{ publisher.descriptionOfShame }}
-    </div>
-    {% endfor %}
-{% endif %}
-{% if games.count > 0 %}
-    <h2>Games</h2>
-    {% for game in games %}
-    <div class="one_item_in_hall_of_shame">
-        <a href="{% url 'filtershop_games:game' game.id %}" class="image_link">
-            <div class="game-title-wrapper">
-                <img src="{{game.vignette.url}}" alt="{{game.name}}" class="game_thumbnail"/>
-                {% if game.general_sale and game.general_sale > 0 %}
-                    <div class="sale-badge sale-badge-general sale-badge-inline">- {{ game.general_sale }}% Off</div>
-                {% endif %}
-                {% if game.special_sale and game.special_sale > 0 %}
-                    <div class="sale-badge sale-badge-special sale-badge-inline">- {{ game.special_sale }}% Off</div>
-                {% endif %}
-            </div>
-        </a>    {{ game.descriptionOfShame }}
-    </div>
-    {% endfor %}
-{% endif %}
-{% if physical_shops.count > 0 %}
-    <h2>Physical shops</h2>
-    {% for physical_shop in physical_shops %}
-    <div class="one_item_in_hall_of_shame">
-        <a href="{% url 'filtershop_games:physical_shop' physical_shop.id %}" class="image_link"><img src="{{physical_shop.vignette.url}}" alt="{{physical_shop.name}}"></a>    {{ physical_shop.descriptionOfShame }}
-    </div>
-    {% endfor %}
-{% endif %}
-{% if online_shops.count > 0 %}
-    <h2>Online shops</h2>
-    {% for online_shop in online_shops %}
-    <div class="one_item_in_hall_of_shame">
-        <a href="{% url 'filtershop_games:online_shop' online_shop.id %}" class="image_link"><img src="{{online_shop.vignette.url}}" alt="{{online_shop.name}}"></a>    {{ online_shop.descriptionOfShame }}
-    </div>
-    {% endfor %}
-{% endif %}
 {% if nobody %}
-    <h2>Nobody here! Great so far!</h2>
+    <p class="empty section">Nobody here. Great so far!</p>
 {% endif %}
 
+{% if games.count > 0 %}
+<section class="section" aria-labelledby="shame-games">
+    <h2 id="shame-games" class="shame-group__title">Games</h2>
+    <ul class="shame-list">
+        {% for game in games %}
+        <li class="shame-item">
+            <a class="shame-item__media" href="{% url 'filtershop_games:game' game.id %}"><img src="{{ game.vignette.url }}" alt="" loading="lazy">{% include "thefiltershop/partials/sale_badges.html" with game=game %}</a>
+            <div>
+                <h3><a href="{% url 'filtershop_games:game' game.id %}">{{ game.name }}</a></h3>
+                <p>{{ game.descriptionOfShame }}</p>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if studios.count > 0 %}
+<section class="section" aria-labelledby="shame-studios">
+    <h2 id="shame-studios" class="shame-group__title">Studios</h2>
+    <ul class="shame-list">
+        {% for studio in studios %}
+        <li class="shame-item shame-item--text">
+            <div>
+                <h3><a href="{% url 'filtershop_games:studio' studio.id %}">{{ studio.name }}</a></h3>
+                <p>{{ studio.descriptionOfShame }}</p>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if publishers.count > 0 %}
+<section class="section" aria-labelledby="shame-publishers">
+    <h2 id="shame-publishers" class="shame-group__title">Publishers</h2>
+    <ul class="shame-list">
+        {% for publisher in publishers %}
+        <li class="shame-item shame-item--text">
+            <div>
+                <h3><a href="{% url 'filtershop_games:publisher' publisher.id %}">{{ publisher.name }}</a></h3>
+                <p>{{ publisher.descriptionOfShame }}</p>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if sponsors.count > 0 %}
+<section class="section" aria-labelledby="shame-sponsors">
+    <h2 id="shame-sponsors" class="shame-group__title">Sponsors (sorry, you need to behave too!)</h2>
+    <ul class="shame-list">
+        {% for sponsor in sponsors %}
+        <li class="shame-item">
+            <span class="shame-item__media"><img src="{{ sponsor.sponsor_logo.url }}" alt="" loading="lazy"></span>
+            <div>
+                <h3>{{ sponsor.name }}</h3>
+                <p>{{ sponsor.descriptionOfShame }}</p>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if physical_shops.count > 0 %}
+<section class="section" aria-labelledby="shame-physical">
+    <h2 id="shame-physical" class="shame-group__title">Physical shops</h2>
+    <ul class="shame-list">
+        {% for physical_shop in physical_shops %}
+        <li class="shame-item">
+            <a class="shame-item__media" href="{% url 'filtershop_games:physical_shop' physical_shop.id %}"><img src="{{ physical_shop.vignette.url }}" alt="" loading="lazy"></a>
+            <div>
+                <h3>{{ physical_shop.name }}</h3>
+                <p>{{ physical_shop.descriptionOfShame }}</p>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if online_shops.count > 0 %}
+<section class="section" aria-labelledby="shame-online">
+    <h2 id="shame-online" class="shame-group__title">Online shops</h2>
+    <ul class="shame-list">
+        {% for online_shop in online_shops %}
+        <li class="shame-item">
+            <a class="shame-item__media" href="{% url 'filtershop_games:online_shop' online_shop.id %}"><img src="{{ online_shop.vignette.url }}" alt="" loading="lazy"></a>
+            <div>
+                <h3>{{ online_shop.name }}</h3>
+                <p>{{ online_shop.descriptionOfShame }}</p>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
 {% endblock %}

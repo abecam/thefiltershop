@@ -1,125 +1,65 @@
-<!-- Show the filters for the games only -->
-{% extends "thefiltershop/base_center_simple.html" %}
-
-{% load static %}
+{% extends "thefiltershop/base_page.html" %}
+{% comment %}All the filters, for games, studios and publishers. Bad practices first: they are the ones to look for.{% endcomment %}
 
 {% block title %}Games' filters{% endblock %}
 
-{% block title_content %}Filters for games{% endblock %}
-
-{% block centersimplecolumn %}
-<br/>
-
-<h1>For games</h1>
-
-<div class="positive_filters">
-    <h2>Good filters</h2>
-    <div class="positive_filters_general_description">
-        While most game will not have any good filters, these are specific "plus" that you can find in some games.
-    </div>
-    {% for one_filter in positive_filters %}
-        <div class="positive_filter">
-            <img src="{% static 'thefiltershop/images/FilterGreen.png' %}" alt="Positive Filter" class="positive_filter_img">
-            <div class="filter_name">
-                <a href={% url 'filtershop_games:one_filter' one_filter.id %}>{{ one_filter.name }}</a>
-            </div>
-        </div>
-        <div class="one_filter">
-                {{ one_filter.description }}<br>
-        </div>
-    {% endfor %}
-</div>
-<br/>
-<div class="negative_filters">
-    <h2>Bad filters</h2>
-    <div class="negative_filters_general_description">
-        The ones to look for: some of these can make your experience quite miserable. If you are a developer and get filtered by ones of those, you can find our suggestions to get out of them in their individual pages.
-    </div>
-    {% for one_filter in negative_filters %}
-        <div class="negative_filter">
-            <img src="{% static 'thefiltershop/images/FilterRed.png' %}" alt="Negative Filter" class="negative_filter_img">
-            <div class="filter_name">
-                <a href={% url 'filtershop_games:one_filter' one_filter.id %}>{{ one_filter.name }}</a>
-            </div>
-        </div>
-        <div class="one_filter">
-                {{ one_filter.description }}<br>
-        </div>
-    {% endfor %}
+{% block page %}
+<div class="list-head">
+    <h1 class="page-title">Filters</h1>
+    <p>Filters are how we mark good and bad practices. A game with a bad filter always sinks below the filter line. Open a filter to see why it matters and what would fix it.</p>
 </div>
 
-<h1> For Studios</h1>
+<nav class="tabs" aria-label="Filters for">
+    <a href="#for-games">Games</a>
+    <a href="#for-studios">Studios</a>
+    <a href="#for-publishers">Publishers</a>
+</nav>
 
-<div class="positive_filters">
-    <h2>Good filters</h2>
-    <div class="positive_filters_general_description">
-        As well as for games, these are specific "plus" that you can find in some studios.
+<section class="section filter-group" id="for-games" aria-labelledby="games-title">
+    <h2 id="games-title">For games</h2>
+    <div class="filter-group__cols">
+        <div class="panel">
+            <h3>Bad practices</h3>
+            <p class="filter-group__intro">The ones to look for: some of these can make your experience quite miserable. If you are a developer and get filtered by one of those, each filter page says how to get out of it.</p>
+            {% include "thefiltershop/partials/filter_list.html" with negative=negative_filters %}
+        </div>
+        <div class="panel">
+            <h3>Good points</h3>
+            <p class="filter-group__intro">Most games will not have any, but these are specific pluses you can find in some games.</p>
+            {% include "thefiltershop/partials/filter_list.html" with positive=positive_filters %}
+        </div>
     </div>
-    {% for one_filter in positive_filters_studios %}
-        <div class="positive_filter">
-            <img src="{% static 'thefiltershop/images/FilterGreen.png' %}" alt="Positive Filter" class="positive_filter_img">
-            <div class="filter_name">
-                <a href={% url 'filtershop_games:one_filter' one_filter.id %}>{{ one_filter.name }}</a>
-            </div>
-        </div>
-        <div class="one_filter">
-                {{ one_filter.description }}<br>
-        </div>
-    {% endfor %}
-</div>
-<div class="negative_filters">
-    <h2>Bad filters</h2>
-    <div class="negative_filters_general_description">
-        If some studios adopt systematically some bad practices, they might get these filters.
-    </div>
-    {% for one_filter in negative_filters_studios %}
-        <div class="negative_filter">
-            <img src="{% static 'thefiltershop/images/FilterRed.png' %}" alt="Negative Filter" class="negative_filter_img">
-            <div class="filter_name">
-                <a href={% url 'filtershop_games:one_filter' one_filter.id %}>{{ one_filter.name }}</a>
-            </div>
-        </div>
-        <div class="one_filter">
-                {{ one_filter.description }}<br>
-        </div>
-    {% endfor %}
-</div>
+</section>
 
-<h1> For Publishers</h1>
-
-<div class="positive_filters">
-    <h2>Good filters</h2>
-    <div class="positive_filters_general_description">
-        As well as for games, these are specific "plus" that you can find in some publishers.
+<section class="section filter-group" id="for-studios" aria-labelledby="studios-title">
+    <h2 id="studios-title">For studios</h2>
+    <div class="filter-group__cols">
+        <div class="panel">
+            <h3>Bad practices</h3>
+            <p class="filter-group__intro">Studios that use a bad practice again and again get these filters.</p>
+            {% include "thefiltershop/partials/filter_list.html" with negative=negative_filters_studios %}
+        </div>
+        <div class="panel">
+            <h3>Good points</h3>
+            <p class="filter-group__intro">Specific pluses you can find in some studios.</p>
+            {% include "thefiltershop/partials/filter_list.html" with positive=positive_filters_studios %}
+        </div>
     </div>
-    {% for one_filter in positive_filters_publishers %}
-        <div class="positive_filter">
-            <img src="{% static 'thefiltershop/images/FilterGreen.png' %}" alt="Positive Filter" class="positive_filter_img">
-            <div class="filter_name">
-                <a href={% url 'filtershop_games:one_filter' one_filter.id %}>{{ one_filter.name }}</a>
-            </div>
-        </div>
-        <div class="one_filter">
-                {{ one_filter.description }}<br>
-        </div>
-    {% endfor %}
-</div>
-<div class="negative_filters">
-    <h2>Bad filters</h2>
-    <div class="negative_filters_general_description">
-        If some publishers adopt systematically some bad practices, they might get these filters.
-    </div>
-    {% for one_filter in negative_filters_publishers %}
-        <div class="negative_filter">
-            <img src="{% static 'thefiltershop/images/FilterRed.png' %}" alt="Negative Filter" class="negative_filter_img">
-            <div class="filter_name">
-                <a href={% url 'filtershop_games:one_filter' one_filter.id %}>{{ one_filter.name }}</a>
-            </div>
-        </div>
-        <div class="one_filter">
-                {{ one_filter.description }}<br>
-        </div>
-    {% endfor %}
-</div>
+</section>
 
+<section class="section filter-group" id="for-publishers" aria-labelledby="publishers-title">
+    <h2 id="publishers-title">For publishers</h2>
+    <div class="filter-group__cols">
+        <div class="panel">
+            <h3>Bad practices</h3>
+            <p class="filter-group__intro">Publishers that use a bad practice again and again get these filters.</p>
+            {% include "thefiltershop/partials/filter_list.html" with negative=negative_filters_publishers %}
+        </div>
+        <div class="panel">
+            <h3>Good points</h3>
+            <p class="filter-group__intro">Specific pluses you can find in some publishers.</p>
+            {% include "thefiltershop/partials/filter_list.html" with positive=positive_filters_publishers %}
+        </div>
+    </div>
+</section>
 {% endblock %}

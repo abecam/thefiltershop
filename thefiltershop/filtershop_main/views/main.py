@@ -35,11 +35,31 @@ def index(request):
         indie_of_the_week_title_image =  None
         indie_of_the_week_title_screenshots = None
    
+    spotlight_ids = [game.id for game in (game_in_spotlight_artisan, game_in_spotlight_indie) if game is not None]
+
     # TODO: Other kinds: Top Big(ger) Studio, They could be in a top (now or at a later point?)
-    context = {"artisan_of_the_week": game_in_spotlight_artisan, "artisan_of_the_week_title_image": artisan_of_the_week_title_image, "artisan_of_the_week_title_screenshots": artisan_of_the_week_title_screenshots,
+    context = {**get_home_lists(spotlight_ids),
+               "artisan_of_the_week": game_in_spotlight_artisan, "artisan_of_the_week_title_image": artisan_of_the_week_title_image, "artisan_of_the_week_title_screenshots": artisan_of_the_week_title_screenshots,
                "indie_of_the_week": game_in_spotlight_indie, "indie_of_the_week_title_image": indie_of_the_week_title_image, "indie_of_the_week_title_screenshots": indie_of_the_week_title_screenshots}
 
     return render(request, "thefiltershop/index.html", context)
+
+# What a game card needs, in one query per relation instead of one per card.
+CARD_PREFETCH = ("studios", "categories", "image_set", "valueforfilter_set__filter")
+HOME_LIST_SIZE = 4
+
+def get_home_lists(exclude_ids):
+    """The home page list: a few clean games from small studios, least known first. Games with bad practices are not on the home page."""
+    fresh_games = (Videogame_common.objects
+                   .annotate(number_of_bad=Count("valueforfilter", filter=Q(valueforfilter__filter__is_positive=False), distinct=True))
+                   .filter(studios__size_of_studio__in=[Studio.SizeInPersons.ARTISAN, Studio.SizeInPersons.INDIE],
+                           they_have_made_it=Videogame_common.TheyHaveMadeIt.NO, number_of_bad=0)
+                   .exclude(pk__in=exclude_ids)
+                   .distinct()
+                   .order_by("known_popularity", "name")
+                   .prefetch_related(*CARD_PREFETCH)[:HOME_LIST_SIZE])
+
+    return {"fresh_games": fresh_games}
 
 def get_game_for_spotlight(max_size_of_studio) :
     if not isinstance(max_size_of_studio, Studio.SizeInPersons):

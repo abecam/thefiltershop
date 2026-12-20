@@ -1,36 +1,22 @@
-<!-- Show all filters -->
-
-{% extends "thefiltershop/base_games.html" %}
+{% extends "thefiltershop/base_page.html" %}
 
 {% block title %}All filters{% endblock %}
 
-{% block title_content %}All filters{% endblock %}
-
-{% block content %}
-<br/>
-
-<div class="positive_filters">
-    <h2>Good filters</h2>
-    <div class="positive_filters_general_description">
-        These are specific "plus".
-    </div>
-    {% for one_filter in positive_filters %}
-        <div class="one_filter">
-            <a href="{% url 'filtershop_games:one_filter' one_filter.id %}" class="filter_link">{{one_filter.name}}</a>    {{ one_filter.description }}<br>
-        </div>
-    {% endfor %}
+{% block page %}
+<div class="list-head">
+    <h1 class="page-title">All filters</h1>
+    <p>Every filter we use, for games, studios and publishers. <a href="{% url 'filtershop_games:game_filters' %}">See them grouped by what they apply to</a>.</p>
 </div>
-<br/>
-<div class="negative_filters">
-    <h2>Bad filters</h2>
-    <div class="negative_filters_general_description">
-        The ones to look for: some of these can make your experience quite miserable. If you are concerned and get filtered by ones of those, you can find our suggestions to get out of them in their individual pages.
+<div class="filter-group__cols section">
+    <div class="panel">
+        <h2>Bad practices</h2>
+        <p class="filter-group__intro">The ones to look for. If you get filtered by one of those, each filter page says how to get out of it.</p>
+        {% include "thefiltershop/partials/filter_list.html" with negative=negative_filters %}
     </div>
-    {% for one_filter in negative_filters %}
-        <div class="one_filter">
-            <a href="{% url 'filtershop_games:one_filter' one_filter.id %}" class="filter_link">{{one_filter.name}}</a>    {{ one_filter.description }}<br>
-        </div>
-    {% endfor %}
+    <div class="panel">
+        <h2>Good points</h2>
+        <p class="filter-group__intro">Specific pluses.</p>
+        {% include "thefiltershop/partials/filter_list.html" with positive=positive_filters %}
+    </div>
 </div>
-
 {% endblock %}

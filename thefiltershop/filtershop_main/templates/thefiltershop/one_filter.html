@@ -1,75 +1,51 @@
-<!-- General view of one filter -->
+{% extends "thefiltershop/base_page.html" %}
+{% comment %}One filter: what it means, why it matters, what would fix it, and related filters.{% endcomment %}
 
-{% extends "thefiltershop/base_center_simple.html" %}
+{% block title %}{{ a_filter.name }}{% endblock %}
 
-{% load static %}
+{% block page %}
+<div class="list-head">
+    <p class="verdict {% if a_filter.is_positive %}verdict--clean{% else %}verdict--bad{% endif %}">
+        <svg class="icon" aria-hidden="true"><use href="#{% if a_filter.is_positive %}i-check{% else %}i-cross{% endif %}"></use></svg>
+        <span>{% if a_filter.is_positive %}A good point{% else %}A bad practice{% endif %}</span>
+    </p>
+    <h1 class="page-title">{{ a_filter.name }}</h1>
+    {% if a_filter.description %}<p>{{ a_filter.description }}</p>{% endif %}
+</div>
 
-{% block title %}
-    {{ a_filter.name }}
-{% endblock %}
-
-{% block title_content %}{{ a_filter.name }}{% endblock %}
-
-{% block centersimplecolumn %}
-    <h1>
-        {{ a_filter.name }}
-    </h1>
-    <div class="filter_positive_or_negative">
-        {% if a_filter.is_positive %}
-            <div class="positive_filter">
-                <img src="{% static 'thefiltershop/images/FilterGreen.png' %}" alt="Green Filter" class="positive_filter_img">
-                <div class="filter_name">
-                    A good filter!
-                </div>
-            </div>
-        {% else %}
-            <div class="negative_filter">
-                <img src="{% static 'thefiltershop/images/FilterRed.png' %}" alt="Red Filter" class="negative_filter_img">
-                <div class="filter_name">
-                    A bad filter!
-                </div>
-            </div>
+<div class="two-col section">
+    <div class="panel prose{% if not a_filter.is_positive %} panel--bad{% endif %}">
+        {% if a_filter.long_description %}
+            <h2>Why it matters</h2>
+            <p>{{ a_filter.long_description }}</p>
+        {% endif %}
+        {% if not a_filter.is_positive %}
+            <h2>What would fix it</h2>
+            <p>{% if a_filter.what_to_change %}{{ a_filter.what_to_change }}{% else %}Not written yet.{% endif %}</p>
         {% endif %}
     </div>
 
-    <h2> Short description </h2>
-    <div class="filter_description">{{ a_filter.description }}</div>
-    <h2> Long description </h2>
-    <div class="filter_long_description">{{ a_filter.long_description }}</div>
-    <h2> What to change ? </h2>
-    {% if a_filter.is_positive %}
-        Nothing! :)
-    {% else %}
-        <div class="filter_description">{{ a_filter.what_to_change }}</div>
-    {% endif %}
-
-    <h2> Related filters </h2>
-    <div class="related_filters">
-        <div class="related_filters_siblings">
+    <aside class="panel">
+        <h2>Related filters</h2>
+        {% if siblings_filters_from.all or siblings_filters_to.all or children_filters.all or parents_filters.all %}
+        <ul class="related">
             {% for related_filter in siblings_filters_from.all %}
-                <div class="a_related_filters_sibling">
-                    {{ related_filter.with_type.name }} <a href="{% url 'filtershop_games:one_filter' related_filter.from_filter.id %}" class="filter_link">{{related_filter.from_filter.name}}</a>    {{ related_filter.from_filter.description }}
-                </div>
+                <li><span class="related__type">{{ related_filter.with_type.name }}</span> <a href="{% url 'filtershop_games:one_filter' related_filter.from_filter.id %}">{{ related_filter.from_filter.name }}</a><p>{{ related_filter.from_filter.description }}</p></li>
             {% endfor %}
             {% for related_filter in siblings_filters_to.all %}
-                <div class="a_related_filters_sibling">
-                    {{ related_filter.with_type.name }} <a href="{% url 'filtershop_games:one_filter' related_filter.to_filter.id %}" class="filter_link">{{related_filter.to_filter.name}}</a>    {{ related_filter.to_filter.description }}
-                </div>
+                <li><span class="related__type">{{ related_filter.with_type.name }}</span> <a href="{% url 'filtershop_games:one_filter' related_filter.to_filter.id %}">{{ related_filter.to_filter.name }}</a><p>{{ related_filter.to_filter.description }}</p></li>
             {% endfor %}
-        </div>
-        <div class="related_filters_children">
             {% for related_filter in children_filters.all %}
-                <div class="a_related_filters_child">
-                    {{ related_filter.with_type.name }} <a href="{% url 'filtershop_games:one_filter' related_filter.to_filter.id %}" class="filter_link">{{related_filter.to_filter.name}}</a>    {{ related_filter.to_filter.description }}
-                </div>
+                <li><span class="related__type">{{ related_filter.with_type.name }}</span> <a href="{% url 'filtershop_games:one_filter' related_filter.to_filter.id %}">{{ related_filter.to_filter.name }}</a><p>{{ related_filter.to_filter.description }}</p></li>
             {% endfor %}
-        </div>
-        <div class="related_filters_parents">
-        {% for related_filter in parents_filters.all %}
-            <div class="a_related_filters_parent">
-                {{ related_filter.with_type.reverse_name }} <a href="{% url 'filtershop_games:one_filter' related_filter.from_filter.id %}" class="filter_link">{{related_filter.from_filter.name}}</a>    {{ related_filter.from_filter.description }}
-            </div>
-        {% endfor %}
-        </div>
-    </div>
+            {% for related_filter in parents_filters.all %}
+                <li><span class="related__type">{{ related_filter.with_type.reverse_name }}</span> <a href="{% url 'filtershop_games:one_filter' related_filter.from_filter.id %}">{{ related_filter.from_filter.name }}</a><p>{{ related_filter.from_filter.description }}</p></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+            <p>No related filters.</p>
+        {% endif %}
+        <p class="list-more"><a href="{% url 'filtershop_games:game_filters' %}">See all filters</a></p>
+    </aside>
+</div>
 {% endblock %}

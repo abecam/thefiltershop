@@ -1,0 +1,20 @@
+{% comment %}
+The original "Show filters first / at the end" switch. Filters come first by default (a filtered game is shown under
+its filters); the choice is kept for 30 days in the filter_view_order cookie, as on the original site, and the page
+reads it on the server so nothing jumps on load. Put it inside the Filters section; the main column needs the
+filters-order class.
+{% endcomment %}
+<button type="button" class="btn btn--quiet btn--small filter-order-toggle" hidden aria-controls="filters">{% if request.COOKIES.filter_view_order == "filters_last" %}Show filters first{% else %}Show filters at the end{% endif %}</button>
+<script>
+(function () {
+    const button = document.currentScript.previousElementSibling;
+    const column = button.closest(".filters-order");
+    button.hidden = false;
+    button.addEventListener("click", function () {
+        const last = column.classList.toggle("filters-last");
+        setCookie("filter_view_order", last ? "filters_last" : "filters_first", 30);
+        button.textContent = last ? "Show filters first" : "Show filters at the end";
+        document.getElementById("filters").scrollIntoView({block: "start"});
+    });
+})();
+</script>

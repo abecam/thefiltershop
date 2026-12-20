@@ -1,0 +1,19 @@
+{% comment %}
+A list of filters, bad ones first, each on its filter bar. Needs: negative and/or positive (lists of Filter).
+Optional: show_fix (show "What would fix it" for bad filters).
+{% endcomment %}
+<ul class="filter-list">
+    {% for filter in negative %}
+    <li class="filter-entry">
+        <p class="filter-bar"><span class="visually-hidden">Bad practice: </span><a href="{% url 'filtershop_games:one_filter' filter.id %}">{{ filter.name }}</a></p>
+        {% if filter.description %}<p class="filter-entry__desc">{{ filter.description }}</p>{% endif %}
+        {% if show_fix and filter.what_to_change %}<p class="filter-entry__fix"><strong>What would fix it:</strong> {{ filter.what_to_change }}</p>{% endif %}
+    </li>
+    {% endfor %}
+    {% for filter in positive %}
+    <li class="filter-entry">
+        <p class="filter-bar filter-bar--good"><span class="visually-hidden">Good point: </span><a href="{% url 'filtershop_games:one_filter' filter.id %}">{{ filter.name }}</a></p>
+        {% if filter.description %}<p class="filter-entry__desc">{{ filter.description }}</p>{% endif %}
+    </li>
+    {% endfor %}
+</ul>

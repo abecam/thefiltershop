@@ -1,0 +1,12 @@
+{% comment %}
+The filter bars laid over a game's image: one red bar per bad practice. A filtered game is always shown under its filters.
+Needs: filters (negative filters). Optional: all (show every bar; by default 3 and a "+N more" bar).
+{% endcomment %}
+<ul class="filter-bars" aria-label="Bad practices">
+    {% if all %}
+        {% for filter in filters %}<li class="filter-bar">{{ filter.name }}</li>{% endfor %}
+    {% else %}
+        {% for filter in filters|slice:":3" %}<li class="filter-bar">{{ filter.name }}</li>{% endfor %}
+        {% if filters|length > 3 %}<li class="filter-bar">+{{ filters|length|add:"-3" }} more</li>{% endif %}
+    {% endif %}
+</ul>

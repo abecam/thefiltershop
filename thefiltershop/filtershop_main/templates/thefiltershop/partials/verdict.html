@@ -1,0 +1,6 @@
+{# One plain-words line: which bad practices does this game use, if any? Needs: negative (list of negative filters). #}
+{% if negative %}
+    <p class="verdict verdict--bad">{{ negative|length }} bad practice{{ negative|length|pluralize }}: {% for filter in negative %}{{ filter.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% else %}
+    <p class="verdict verdict--clean">No bad practices found</p>
+{% endif %}

@@ -1,0 +1,16 @@
+{% extends "thefiltershop/base.html" %}
+{% comment %}
+Base for redesigned pages: the new header and footer, no old stylesheet, and the content in one centred column.
+Pages fill {% block page %}.
+{% endcomment %}
+
+{% block legacy_css %}{% endblock %}
+{% block page_heading %}{% endblock %}
+
+{% block main_content %}
+<div class="page-redesign">
+    <div class="wrap">
+        {% block page %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
