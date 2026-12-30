@@ -74,15 +74,12 @@ def get_game_for_spotlight(max_size_of_studio) :
         else :
             new_game_for_the_spotlight = Videogame_common.objects.annotate(number_of_filters=Count('valueforfilter', filter=Q(valueforfilter__filter__is_positive=False))).filter(studios__size_of_studio = Studio.SizeInPersons.ARTISAN, publishers__size_of_publisher = Publisher.SizeInPersons.ARTISAN, number_of_filters = 0).distinct()
         
-        if len(new_game_for_the_spotlight) >= 1 :
-            latest_games = new_game_for_the_spotlight.order_by("known_popularity").order_by("spotlight_count")[:1]
-            print(str(latest_games.query))
-            game_in_spotlight=latest_games.first()
+        game_in_spotlight = new_game_for_the_spotlight.order_by(
+            "spotlight_count", "known_popularity"
+        ).first()
+        if game_in_spotlight is not None:
             game_in_spotlight.in_the_spotlight = True
             game_in_spotlight.in_the_spotlight_since = datetime.now(timezone.utc)
             game_in_spotlight.spotlight_count+=1
             game_in_spotlight.save(update_fields=['spotlight_count','in_the_spotlight','in_the_spotlight_since'])
-        else :
-            # No game available...
-            game_in_spotlight = None
     return game_in_spotlight

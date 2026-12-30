@@ -373,6 +373,25 @@ class ViewTests(TestCase):
         self.assertIn('artisan_of_the_week', response.context)
         self.assertIn('indie_of_the_week', response.context)
 
+    def test_spotlight_breaks_ties_in_favor_of_the_less_popular_game(self):
+        # Both games in this fixture belong to the same indie studio.
+        self.artisan_game.known_popularity = 80
+        self.artisan_game.save(update_fields=['known_popularity'])
+
+        response = self.client.get(reverse('filtershop_games:index'))
+
+        self.assertEqual(response.context['indie_of_the_week'], self.indie_game)
+
+    def test_spotlight_prioritizes_fewer_appearances_over_popularity(self):
+        self.artisan_game.known_popularity = 80
+        self.artisan_game.save(update_fields=['known_popularity'])
+        self.indie_game.spotlight_count = 1
+        self.indie_game.save(update_fields=['spotlight_count'])
+
+        response = self.client.get(reverse('filtershop_games:index'))
+
+        self.assertEqual(response.context['indie_of_the_week'], self.artisan_game)
+
     def test_search_without_keywords(self):
         url = reverse('filtershop_games:videogames_search')
         for params in ({}, {'keywords': ''}, {'keywords': ' , ; '}):
